@@ -123,13 +123,19 @@
       '<section class="pane"><h4>App <em>browser</em></h4><div class="body" style="padding:8px">' + renderApp(st.app, res, st, snapRes) + '</div></section>' +
       '<div class="flow"><span class="dot" id="dot"></span></div></div>' +
       '<div class="steps">' + pills + '</div></div>' +
-      '<aside class="side"><div class="box"><div class="lab"><span>Step ' + (sidx + 1) + ' / ' + lesson.steps.length + '</span><span>' + esc(lesson.title) + '</span></div><h3>' + esc(st.title) + '</h3><p>' + fmt(st.text) + '</p>' + (window.QLSound && QLSound.canSpeak ? '<button class="btn ghost listen" id="listen" aria-label="Read this step aloud">🔊 Listen</button>' : '') +
+      '<aside class="side"><div class="box"><div class="lab"><span>Step ' + (sidx + 1) + ' / ' + lesson.steps.length + '</span><span>' + esc(lesson.title) + '</span></div><h3>' + esc(st.title) + '</h3><p>' + fmt(st.text) + '</p>' + (window.QLSound && QLSound.canSpeak ? '<div class="listen-row"><button class="btn ghost listen" id="listen" aria-label="Read this step aloud">🔊 Listen</button><select id="vsel" class="vsel" aria-label="Choose voice" title="Choose voice"></select></div>' : '') +
       '<div class="nav"><button class="btn ghost" id="prev"' + (sidx === 0 && lesson.id === 1 ? ' disabled' : '') + '>← Back</button><button class="btn" id="next">' + (sidx === lesson.steps.length - 1 ? (lesson.id === D.LESSONS.length ? 'Try challenges →' : 'Next lesson →') : 'Next step →') + '</button></div></div>' +
       '<div class="box"><div class="lab"><span>Result set</span></div>' + rsHtml + '</div>' +
       (st.sql ? '<div class="box"><div class="lab"><span>SQL</span><a href="#/practice" data-try="' + esc(st.sql) + '" id="try">Try it →</a></div><pre class="sql">' + hl(st.sql) + '</pre></div>' : '') +
       traceHtml + '</aside></div>';
 
     if (window.QLSound) QLSound.play(res && res.error ? 'err' : 'step');
+    var vs = $('#vsel');
+    function fillVoices() {
+      if (!vs) return; var list = QLSound.voices(), cur = QLSound.savedVoice();
+      vs.innerHTML = '<option value="">Auto (female voice preferred)</option>' + list.map(function (v) { return '<option value="' + esc(v.name) + '"' + (v.name === cur ? ' selected' : '') + '>' + esc(v.name) + ' (' + esc(v.lang) + ')</option>'; }).join('');
+    }
+    if (vs) { fillVoices(); try { window.speechSynthesis.onvoiceschanged = fillVoices; } catch (e) {} vs.onchange = function () { QLSound.setVoice(vs.value); QLSound.stop(); }; }
     var lb = $('#listen');
     if (lb) lb.onclick = function () {
       if (QLSound.speaking()) { QLSound.stop(); lb.classList.remove('speaking'); lb.textContent = '🔊 Listen'; return; }

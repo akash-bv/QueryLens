@@ -1,0 +1,175 @@
+# QueryLens: Project Rules and Reference
+
+Designed and built by **Akash B V**. This file explains what QueryLens is, how it behaves, and the rules for using, editing and deploying it.
+
+---
+
+## 1. What it is
+
+QueryLens is an interactive website that teaches SQL by showing a query run. It is a static site (plain HTML, CSS and JavaScript) with no server, no database and no build step. All data in it is fictional.
+
+| Item | Count |
+|---|---|
+| Lessons | 10 |
+| Lesson steps | 42 |
+| Challenges | 12 (5 easy, 4 medium, 3 hard) |
+| Cheatsheet entries | 18 |
+| Practice ideas | 7 |
+| Sample tables | 3 (`products`, `customers`, `orders`) |
+
+Lessons: 1 How apps talk to databases, 2 Choosing columns with SELECT, 3 Filtering rows with WHERE, 4 Sorting and limiting, 5 Counting and grouping, 6 More ways to filter, 7 Filtering groups with HAVING, 8 Joins: connecting tables, 9 LEFT JOIN: keep the unmatched, 10 Putting it all together.
+
+---
+
+## 2. Usage rules (license)
+
+The full text is in `LICENSE`. In short:
+
+1. Copyright 2026 Akash B V. All rights reserved.
+2. Visitors may **view the project and run it in their browser for personal learning only**.
+3. Nobody may copy, modify, redistribute, publish, or reuse any part of the code, lessons, design or visuals, in whole or in part, commercial or not, **without prior written permission** from Akash B V.
+4. The software is provided "as is", without warranty.
+5. Permission requests go to the contact email in `LICENSE`.
+
+Notes:
+- The license is a legal statement. It does **not** stop someone from viewing the page source or downloading the files, because any website's code is visible to its visitors.
+- On GitHub, other users can view and fork a public repository within GitHub. That is a platform feature and does not allow republishing the work elsewhere.
+- This is not legal advice. For serious disputes, consult a lawyer.
+
+---
+
+## 3. Features and how they behave
+
+**Learn**
+- Each step shows the Database, Query result and App panes, the SQL, and a "How it ran" panel with the row count after each stage.
+- A **Listen** button reads the step aloud using the browser's built-in speech. The voice depends on the visitor's device and browser.
+- A voice dropdown next to it lets the visitor choose. "Auto" prefers a female voice, guessed from the voice's name, because browsers do not say whether a voice is male or female. The choice is saved in the browser (`ql-voice`).
+
+**Practice**
+- Runs the visitor's own SQL on all three tables.
+- Ctrl or Cmd + Enter runs the query. The last 6 queries are kept as history chips.
+
+**Challenges**
+- The visitor types SQL and it is checked automatically against a stored correct query.
+- Column names and letter case are ignored. Numbers are compared to 2 decimal places.
+- Where a challenge specifies an order, the row order must match as well.
+- Each challenge has a hint and a "show answer" option.
+
+**Search (command palette)**
+- Opens with Cmd + K (Mac) or Ctrl + K (others), or `/` when not typing.
+- Searches lessons, steps, cheatsheet entries, challenges and pages. Matches words, so misspellings are not corrected.
+- Arrow keys move, Enter opens, Esc closes. "Recent" shows the last 4 lessons visited.
+
+**Sound**
+- A speaker button toggles sound effects. It is **off by default** and the choice is remembered.
+- Sounds are generated in the browser. There are no audio files.
+- Browsers block audio until the visitor has clicked something.
+
+**Overview button**
+- Opens a small card with the course summary, overall progress and shortcuts. Click again to close.
+
+**Theme**
+- One blue theme, with a light and dark mode toggle.
+
+**Certificate**
+- Unlocks only at **100%**: all 42 lesson steps visited and all 12 challenges solved.
+- The learner types a name (2 to 40 characters). Three designs are available: Rosette, SQL Query, Modern.
+- Download as PNG or PDF. Both are created in the browser and nothing is uploaded.
+- It is **self-issued** and has no ID, no online verification and no accreditation.
+- Anyone can type any name, and a learner who edits their browser storage could unlock it early. Treat it as a record of finishing the course, not as an official credential.
+
+---
+
+## 4. SQL the practice engine supports
+
+QueryLens has its own mini SQL engine. It is a teaching tool, not a full database.
+
+**Supported:** `SELECT`, `DISTINCT`, `FROM` with table aliases, `INNER JOIN`, `LEFT JOIN ... ON` (repeatable), qualified columns (`a.col`, `a.*`), `WHERE`, `GROUP BY` (several columns), `HAVING` (with aggregates), `ORDER BY` (several keys, aliases or column numbers), `LIMIT` and `OFFSET`, `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` (including `COUNT(DISTINCT x)`), arithmetic `+ - * /`, `BETWEEN`, `IS [NOT] NULL`, `[NOT] LIKE`, `[NOT] IN`, `AND`, `OR`, `NOT`.
+
+**Not supported:** subqueries, `UNION`, `CASE`, text and date functions, `RIGHT JOIN`, `FULL JOIN`, window functions, and `INSERT`, `UPDATE`, `DELETE`. Only a single `SELECT` statement is allowed.
+
+**Behaviours that differ from most real databases:**
+- Text comparison ignores upper and lower case.
+- `/` is ordinary decimal division, not integer division.
+- `AVG` is rounded to 2 decimals.
+- A `SELECT` alias cannot be used inside `WHERE` or `HAVING`. This matches standard SQL, and the engine shows a hint.
+- Comparing anything with `NULL` gives "unknown", so `= NULL` matches nothing. Use `IS NULL`.
+
+**Testing done:** 105 queries were run through this engine and through SQLite on identical data. All 103 valid queries gave identical results. The other two were error cases.
+
+---
+
+## 5. Data and privacy rules
+
+- There is **no server, no account and no analytics** in the project.
+- Progress is saved only in the visitor's own browser (`localStorage`), on that device. Clearing browser data erases it.
+- Keys used: `ql-done`, `ql-chal`, `ql-cdraft`, `ql-draft`, `ql-hist`, `ql-recent`, `ql-theme`, `ql-sound`, `ql-voice`, `ql-certname`, `ql-certdate`.
+- The site loads no external scripts, fonts or images. It uses system fonts.
+- **Never put real company data into this project.** Every table and name inside is fictional, and it must stay that way, especially because the repository is public.
+
+---
+
+## 6. Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Page shell, header, search button, script loading |
+| `styles.css` | All styling, light and dark mode |
+| `engine.js` | The SQL engine: tokenizer, parser, executor |
+| `lessons.js` | All content: tables, lessons, steps, challenges, cheatsheet |
+| `app.js` | Pages, routing, challenge checker, progress, certificate form |
+| `search.js` | Cmd/Ctrl + K search palette |
+| `sound.js` | Sound effects and the Listen voice |
+| `certificate.js` | Draws the certificate and exports PNG and PDF |
+| `LICENSE` | Usage terms |
+| `README.md` | Short project summary |
+| `RULES.md` | This file |
+| `.nojekyll` | Tells GitHub Pages to serve files as they are (hidden file, optional) |
+
+---
+
+## 7. Rules for editing
+
+- **Add or change a lesson** in `lessons.js`. No other code needs to change.
+- **Keep the data fictional** and keep `customers` 5 and 6 without orders, because the LEFT JOIN lessons depend on it.
+- **After any change to SQL behaviour**, check the lesson queries and the 12 challenge reference answers still run and still pass.
+- **Test locally** by opening `index.html` in a browser. Nothing needs installing.
+- Keep the `LICENSE` file and the footer credit in place.
+- If a challenge's result has ties, make its `ORDER BY` fully determined so the answer is not ambiguous.
+
+---
+
+## 8. Rules for deploying
+
+**GitHub Pages (current plan)**
+1. Public repository named `QueryLens`.
+2. Upload the files from inside the folder (not the folder itself) with Add file, then Upload files, then Commit changes.
+3. Settings, Pages, Deploy from a branch, `main`, `/ (root)`, Save.
+4. The address is shown on the Pages settings page, likely `https://akash-bv.github.io/QueryLens/`. Use the exact address shown there.
+5. To update later, upload the changed files again with the same names. Allow 1 to 2 minutes, then hard-refresh (Cmd + Shift + R on Mac).
+
+Free GitHub Pages generally needs a public repository on a personal account. Check GitHub's current plans for details.
+
+---
+
+## 9. Known limits
+
+- Single `SELECT` only and the feature list in section 4.
+- Not tested on Safari or on phones for audio, speech and file downloads. Test those after deploying.
+- Sound and voice cannot be heard by the developer's test tools, so volume and tone may need adjusting.
+- Certificate has no verification and can be forged by editing browser data.
+- Search matches words and does not fix spelling mistakes.
+- Progress does not sync between devices.
+
+---
+
+## 10. Quick checklist before sharing the link
+
+- [ ] Open the live link and hard-refresh.
+- [ ] Open lesson 8 (Joins) and click through all steps.
+- [ ] Run a query in Practice and check "How it ran" appears.
+- [ ] Open the Cmd/Ctrl + K search and open a result.
+- [ ] Switch dark mode on and off.
+- [ ] Turn sound on and run a query. Press Listen on a step.
+- [ ] Check Progress shows the locked certificate box.
+- [ ] Footer shows "designed & built by Akash B V" and the copyright line.

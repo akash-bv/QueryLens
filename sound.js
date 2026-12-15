@@ -37,22 +37,37 @@
   /* voice */
   var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   function stop() { if (canSpeak) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+  /* Browsers do not say whether a voice is male or female, so "auto" guesses from the voice name. */
+  var FEMALE = /female|woman|veena|heera|neerja|samantha|karen|moira|tessa|fiona|serena|victoria|allison|ava|susan|zira|hazel|aria|jenny|libby|sonia|natasha|catherine|kate|linda|emma|nova|sara|siri|zoe|google uk english female|google us english/i;
+  var MALE = /\bmale\b|rishi|ravi|prabhat|david|mark|daniel|alex|fred|oliver|aaron|guy|eric|ryan|george|james|thomas|arthur|gordon|lee|rocko|reed|ethan|liam|brian|christopher|roger|steffan|male/i;
+  function englishVoices() { try { return (window.speechSynthesis.getVoices() || []).filter(function (v) { return /^en/i.test(v.lang); }); } catch (e) { return []; } }
+  function score(v) {
+    var n = v.name || '', sc = 0;
+    if (/\bfemale\b/i.test(n)) sc += 12; else if (/\bmale\b/i.test(n)) sc -= 12;
+    if (FEMALE.test(n)) sc += 10; if (MALE.test(n) && !/female/i.test(n)) sc -= 10;
+    if (/^en[-_]IN/i.test(v.lang)) sc += 3; else if (/^en[-_](GB|AU|US)/i.test(v.lang)) sc += 1;
+    return sc;
+  }
+  function voices() { return englishVoices().sort(function (a, b) { return score(b) - score(a) || (a.name < b.name ? -1 : 1); }); }
+  function savedVoice() { try { return localStorage.getItem('ql-voice') || ''; } catch (e) { return ''; } }
+  function setVoice(name) { try { if (name) localStorage.setItem('ql-voice', name); else localStorage.removeItem('ql-voice'); } catch (e) {} }
+  function pickVoice() {
+    var vs = voices(), want = savedVoice();
+    if (want) { var hit = vs.filter(function (v) { return v.name === want; })[0]; if (hit) return hit; }
+    return vs[0] || null;
+  }
   function speak(text, onend) {
     if (!canSpeak) return false;
     stop();
     var u = new SpeechSynthesisUtterance(text);
     u.rate = 0.97; u.lang = 'en-IN';
-    try {
-      var vs = window.speechSynthesis.getVoices() || [];
-      var v = vs.filter(function (x) { return /^en[-_]IN/i.test(x.lang); })[0] || vs.filter(function (x) { return /^en/i.test(x.lang); })[0];
-      if (v) { u.voice = v; u.lang = v.lang; }
-    } catch (e) {}
+    try { var v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; } } catch (e) {}
     u.onend = u.onerror = function () { if (onend) onend(); };
     window.speechSynthesis.speak(u);
     return true;
   }
   function speaking() { return canSpeak && window.speechSynthesis.speaking; }
-  window.QLSound = { play: play, setOn: setOn, isOn: function () { return on; }, speak: speak, stop: stop, speaking: speaking, canSpeak: canSpeak };
+  window.QLSound = { voices: voices, pickVoice: pickVoice, setVoice: setVoice, savedVoice: savedVoice, play: play, setOn: setOn, isOn: function () { return on; }, speak: speak, stop: stop, speaking: speaking, canSpeak: canSpeak };
   document.addEventListener('DOMContentLoaded', function () {
     var b = document.getElementById('snd');
     if (b) { setOn(on); if (on) { /* avoid a sound on page load */ } b.onclick = function () { setOn(!on); }; }
