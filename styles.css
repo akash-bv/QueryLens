@@ -306,8 +306,6 @@ a.btn{text-decoration:none;display:inline-block}
 @keyframes pop-in{from{opacity:0;transform:scale(.4)}}
 @keyframes fadeText{from{opacity:0;transform:translateY(6px)}}
 @keyframes nl{0%{background:color-mix(in srgb,var(--blue) 55%,transparent)}100%{background:transparent}}
-@keyframes callout{0%{opacity:0;transform:translateX(-50%) scale(.4)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
-@keyframes dash{to{background-position:-20px 0}}
 .v-in .stage .pane{animation:inUp .55s cubic-bezier(.2,.8,.2,1) both}
 .stage .pane:nth-child(1){animation-delay:.04s}.stage .pane:nth-child(2){animation-delay:.14s}.stage .pane:nth-child(3){animation-delay:.24s}
 .v-in .side>*{animation:inR .5s cubic-bezier(.2,.8,.2,1) both}
@@ -319,8 +317,6 @@ a.btn{text-decoration:none;display:inline-block}
 .pill{transition:background .3s,border-color .3s,color .3s,transform .12s}
 .pill.past{border-color:var(--blue);color:var(--blue);background:var(--blue-ll)}
 .pane{position:relative}
-.callout{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:8px;white-space:nowrap;box-shadow:0 6px 16px rgba(15,23,42,.3);animation:callout .45s cubic-bezier(.3,1.5,.5,1) .7s both;pointer-events:none;z-index:4}
-.callout::after{content:"";position:absolute;left:50%;top:-5px;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#0f172a}
 .flying td,.flying.card,.flying.row{box-shadow:0 10px 22px color-mix(in srgb,var(--blue) 30%,transparent);background:var(--blue-l)}
 .rowghost{position:fixed;z-index:60;pointer-events:none;animation:ghostout .5s ease forwards}
 .rowghost table{border-spacing:0 0;width:100%}
@@ -328,6 +324,4 @@ a.btn{text-decoration:none;display:inline-block}
 pre.sql .nl{display:inline-block;width:100%;animation:nl 1.6s ease .5s both;border-radius:4px}
 table.t tr.hit td{animation:glow 1s ease .6s both}
 @keyframes glow{40%{background:color-mix(in srgb,var(--blue) 32%,var(--panel))}}
-.flow::before{content:"";position:absolute;left:8%;right:8%;top:0;height:2px;background:repeating-linear-gradient(90deg,var(--blue) 0 6px,transparent 6px 10px);opacity:0}
-.v-flip .flow::before{animation:dash .9s linear 2,fl .9s ease 1}
-@keyframes fl{0%,100%{opacity:0}30%,70%{opacity:.5}}
+@keyframes rowfade{from{opacity:0;transform:translateY(8px)}}

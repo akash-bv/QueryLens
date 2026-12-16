@@ -127,7 +127,7 @@
         void root.offsetWidth;
         o.mv.forEach(function (e) { e.style.transition = 'transform .65s cubic-bezier(.3,.7,.2,1) ' + d + 'ms, box-shadow .3s'; e.style.transform = ''; e.classList.add('flying'); setTimeout(function () { e.classList.remove('flying'); e.style.transition = ''; e.style.position = ''; e.style.zIndex = ''; }, 650 + d + 30); });
       } else {
-        o.mv.forEach(function (e) { e.style.animation = 'pop-in .5s cubic-bezier(.3,1.5,.5,1) ' + d + 'ms both'; });
+        o.mv.forEach(function (e) { e.style.animation = 'rowfade .4s ease ' + (40 + (d - BASE) ) + 'ms both'; });
       }
     });
     Object.keys(prev).forEach(function (k) {
@@ -138,7 +138,6 @@
       document.body.appendChild(g); setTimeout(function () { g.remove(); }, 560);
     });
   }
-  function callout(t) { return t ? '<div class="callout">' + esc(t) + '</div>' : ''; }
   var lastSql = '';
   function sqlHtml(sql) {
     var prevL = lastSql.split('\n'), plain = sql.split('\n'), h = hl(sql).split('\n');
@@ -185,12 +184,6 @@
     var tableRes = st.stale ? null : res;
     if (st.stale && snapRes) res = snapRes; /* the page only holds the older answer */
 
-    var dbTip = '', appTip = '';
-    if (st.sql && res && !res.error && !st.stale) {
-      if (/order by|limit/i.test(st.sql) && !/where/i.test(st.sql)) dbTip = 'the table never moves';
-      else if (res.picked && res.picked[names[0]]) dbTip = 'picked ' + Object.keys(res.picked[names[0]]).length + ' of ' + dbNow[names[0]].rows.length + ' rows';
-      if (st.app === 'cards' || st.app === 'grid' || st.app === 'list' || !st.app || st.app === 'cards') appTip = '\u2713 ' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + ' \u2192 ' + res.rows.length + ' card' + (res.rows.length === 1 ? '' : 's');
-    }
     var opts = D.LESSONS.map(function (l) { return '<option value="' + l.id + '"' + (l.id === lesson.id ? ' selected' : '') + '>' + l.id + '. ' + esc(l.title) + (lessonDone(l) ? ' ✓' : '') + '</option>'; }).join('');
     var pills = lesson.steps.map(function (s, i) { return '<button class="pill ' + (i === sidx ? 'on' : (i < sidx ? 'past ' : '') + (done()[lesson.id + ':' + i] ? 'done' : '')) + '" data-s="' + i + '">' + (i + 1) + '. ' + esc(s.title) + '</button>'; }).join('');
     var rsHtml = '';
@@ -207,9 +200,9 @@
     view.innerHTML = '<div class="learn-head"><select id="lsel" aria-label="Choose lesson">' + opts + '</select><span class="chip">' + esc(lesson.group) + '</span><span style="color:var(--muted)">' + esc(lesson.blurb) + '</span></div>' +
       '<div class="stepbar" aria-hidden="true"><i style="--from:' + from + '%;--to:' + pct + '%"></i></div>' +
       '<div class="learn-grid"><div><div class="stage">' +
-      '<section class="pane"><h4>Database <em>' + esc(names.join(', ')) + '</em></h4><div class="body">' + renderTables(dbNow, tableRes, names, prevSnap, false) + '</div>' + callout(dbTip) + '</section>' +
+      '<section class="pane"><h4>Database <em>' + esc(names.join(', ')) + '</em></h4><div class="body">' + renderTables(dbNow, tableRes, names, prevSnap, false) + '</div>' + '</section>' +
       '<section class="pane"><h4>Query result <em>' + (res && !res.error ? res.rows.length + ' rows' : '—') + '</em></h4><div class="body">' + (st.sql && st.run === false ? '<div class="empty">The query is on its way…</div>' : renderResult(res)) + '</div></section>' +
-      '<section class="pane"><h4>App <em>browser</em></h4><div class="body" style="padding:8px">' + renderApp(st.app, res, st, snapRes) + '</div>' + callout(appTip) + '</section>' +
+      '<section class="pane"><h4>App <em>browser</em></h4><div class="body" style="padding:8px">' + renderApp(st.app, res, st, snapRes) + '</div>' + '</section>' +
       '<div class="flow"><span class="dot" id="dot"></span></div></div>' +
       '<div class="steps">' + pills + '</div></div>' +
       '<aside class="side"><div class="box"><div class="lab"><span>Step ' + (sidx + 1) + ' / ' + lesson.steps.length + '</span><span>' + esc(lesson.title) + '</span></div><h3>' + esc(st.title) + '</h3><p>' + fmt(st.text) + '</p>' + (window.QLSound && QLSound.canSpeak ? '<div class="listen-row"><button class="btn ghost listen" id="listen" aria-label="Read this step aloud">🔊 Listen</button><select id="vsel" class="vsel" aria-label="Choose voice" title="Choose voice"></select></div>' : '') +
@@ -250,7 +243,7 @@
     var rf = $('#refresh');
     if (rf) rf.onclick = function () { if (sidx < lesson.steps.length - 1) goTo('#/learn/' + lesson.id + '/' + (sidx + 2)); };
     var dot = $('#dot');
-    if (dot && st.sql && matchMedia('(min-width:1101px)').matches) { dot.className = 'dot ' + (st.kind === 'query' || st.kind === 'concept' ? 'go-r' : 'go-l'); }
+    if (false && dot) { dot.className = 'dot ' + (st.kind === 'query' || st.kind === 'concept' ? 'go-r' : 'go-l'); }
   }
 
   /* ---------- PRACTICE ---------- */
