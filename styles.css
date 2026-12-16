@@ -282,3 +282,49 @@ a.btn{text-decoration:none;display:inline-block}
 
 .listen-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.listen-row .listen{margin-top:0}
 .vsel{flex:1;min-width:0;max-width:100%;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 10px;border-radius:10px;font:inherit;font-size:13px}
+
+/* ===== step motion ===== */
+.btn,.pill{position:relative;overflow:hidden}
+.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.28;transform:scale(0);animation:rip .6s ease-out forwards;pointer-events:none}
+.btn:not(.ghost):not(.light) .ripple{background:#fff;opacity:.4}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.btn:active{transform:scale(.96)}
+.btn.next .arr{display:inline-block;transition:transform .2s}
+.btn.next:hover .arr{transform:translateX(5px)}
+.btn.next{animation:nudge 2.4s ease-in-out 2.2s infinite}
+@keyframes nudge{0%,88%,100%{box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 28%,transparent)}94%{box-shadow:0 0 0 7px color-mix(in srgb,var(--blue) 24%,transparent)}}
+
+/* progress bar across the lesson */
+.stepbar{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin:0 0 14px}
+.stepbar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--btn1),var(--acc2));animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{width:var(--from)}to{width:var(--to)}}
+.stepbar i{width:var(--to)}
+
+/* leaving */
+#view{transition:opacity .17s,transform .17s}
+#view.out-next{opacity:0;transform:translateX(-22px)}
+#view.out-back{opacity:0;transform:translateX(22px)}
+
+/* arriving: panels */
+@keyframes inR{from{opacity:0;transform:translateX(34px) scale(.985)}}
+@keyframes inL{from{opacity:0;transform:translateX(-34px) scale(.985)}}
+@keyframes inUp{from{opacity:0;transform:translateY(18px) scale(.985)}}
+.v-next .side>*{animation:inR .5s cubic-bezier(.2,.8,.2,1) both}
+.v-back .side>*{animation:inL .5s cubic-bezier(.2,.8,.2,1) both}
+.v-in .side>*,.v-page>*{animation:inUp .5s cubic-bezier(.2,.8,.2,1) both}
+.side>*:nth-child(1){animation-delay:.02s}.side>*:nth-child(2){animation-delay:.09s}.side>*:nth-child(3){animation-delay:.16s}.side>*:nth-child(4){animation-delay:.23s}.side>*:nth-child(5){animation-delay:.3s}
+.v-next .stage .pane,.v-back .stage .pane,.v-in .stage .pane{animation:inUp .55s cubic-bezier(.2,.8,.2,1) both}
+.stage .pane:nth-child(1){animation-delay:.04s}.stage .pane:nth-child(2){animation-delay:.14s}.stage .pane:nth-child(3){animation-delay:.24s}
+.v-next .learn-head,.v-back .learn-head{animation:inUp .4s ease both}
+.steps .pill.on{animation:popin .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes popin{from{transform:scale(.88)}}
+
+/* rows cascade in, matched rows glow */
+@keyframes rowin{from{opacity:0;transform:translateX(-12px)}}
+@keyframes glow{0%{box-shadow:inset 0 0 0 0 transparent}40%{background:color-mix(in srgb,var(--blue) 30%,var(--panel))}100%{}}
+.v-next table.t tr:not(:first-child),.v-back table.t tr:not(:first-child),.v-in table.t tr:not(:first-child){animation:rowin .4s ease both}
+table.t tr:nth-child(2){animation-delay:.25s}table.t tr:nth-child(3){animation-delay:.3s}table.t tr:nth-child(4){animation-delay:.35s}table.t tr:nth-child(5){animation-delay:.4s}table.t tr:nth-child(6){animation-delay:.45s}table.t tr:nth-child(7){animation-delay:.5s}table.t tr:nth-child(n+8){animation-delay:.55s}
+.v-next table.t tr.hit td,.v-back table.t tr.hit td{animation:glow 1.1s ease .5s both}
+.v-next .rs .row,.v-back .rs .row,.v-next .trace li,.v-back .trace li{animation:rowin .4s ease both}
+.rs .row:nth-child(2),.trace li:nth-child(2){animation-delay:.12s}.rs .row:nth-child(3),.trace li:nth-child(3){animation-delay:.2s}.rs .row:nth-child(4),.trace li:nth-child(4){animation-delay:.28s}.rs .row:nth-child(5),.trace li:nth-child(5){animation-delay:.36s}.trace li:nth-child(6){animation-delay:.44s}.trace li:nth-child(7){animation-delay:.52s}
+.trace li{animation-delay:.05s}
