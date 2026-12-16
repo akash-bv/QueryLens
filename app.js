@@ -96,11 +96,54 @@
   /* ---------- motion helpers ---------- */
   var lastKey = null, lastLesson = null, lastPct = 0, leaving = false;
   var reduce = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
-  function goTo(hash, dir) {
-    if (leaving) return;
-    if (reduce()) { location.hash = hash; return; }
-    leaving = true; view.classList.add('out-' + dir);
-    setTimeout(function () { leaving = false; location.hash = hash; }, 170);
+  function goTo(hash) { location.hash = hash; }
+  /* FLIP: rows and cards are keyed, remembered before each step, then glide from their old spot to the new one */
+  function keyed(root) {
+    var out = [], seen = {};
+    function add(el, k, mv) { var n = (seen[k] = (seen[k] || 0) + 1); out.push({ el: el, key: k + (n > 1 ? '#' + n : ''), mv: mv }); }
+    var panes = root.querySelectorAll('.stage .pane');
+    if (panes[0]) panes[0].querySelectorAll('tr').forEach(function (r, i) { if (i) add(r, 'd:' + r.cells[0].textContent, r.querySelectorAll('td')); });
+    if (panes[1]) panes[1].querySelectorAll('tr').forEach(function (r, i) { if (i) add(r, 'r:' + r.cells[0].textContent, r.querySelectorAll('td')); });
+    if (panes[2]) panes[2].querySelectorAll('.card').forEach(function (c) { add(c, 'a:' + c.textContent, [c]); });
+    root.querySelectorAll('.side .rs .row').forEach(function (r) { add(r, 's:' + r.textContent, [r]); });
+    return out;
+  }
+  function snapshot(root) {
+    if (!root.querySelector('.stage')) return null;
+    var m = {};
+    keyed(root).forEach(function (o) { var r = o.el.getBoundingClientRect(); m[o.key] = { x: r.left, y: r.top, w: r.width, h: r.height, tag: o.el.tagName, cls: o.el.className, html: o.el.innerHTML, ghost: o.key.charAt(0) === 'r' || o.key.charAt(0) === 'a' || o.key.charAt(0) === 's' }; });
+    return m;
+  }
+  function flip(root, prev) {
+    if (!prev || reduce()) return;
+    var BASE = 220, idx = 0, cur = keyed(root), now = {};
+    cur.forEach(function (o) {
+      now[o.key] = 1;
+      var p = prev[o.key], r = o.el.getBoundingClientRect(), d = idx++ * 55 + BASE;
+      if (p) {
+        var dx = p.x - r.left, dy = p.y - r.top;
+        if (Math.abs(dx) + Math.abs(dy) < 1) return;
+        o.mv.forEach(function (e) { e.style.transition = 'none'; e.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; e.style.position = 'relative'; e.style.zIndex = 3; });
+        void root.offsetWidth;
+        o.mv.forEach(function (e) { e.style.transition = 'transform .65s cubic-bezier(.3,.7,.2,1) ' + d + 'ms, box-shadow .3s'; e.style.transform = ''; e.classList.add('flying'); setTimeout(function () { e.classList.remove('flying'); e.style.transition = ''; e.style.position = ''; e.style.zIndex = ''; }, 650 + d + 30); });
+      } else {
+        o.mv.forEach(function (e) { e.style.animation = 'pop-in .5s cubic-bezier(.3,1.5,.5,1) ' + d + 'ms both'; });
+      }
+    });
+    Object.keys(prev).forEach(function (k) {
+      var p = prev[k]; if (now[k] || !p.ghost) return;
+      var g = document.createElement('div'); g.className = 'rowghost';
+      g.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px';
+      g.innerHTML = p.tag === 'TR' ? '<table class="t"><tr class="' + p.cls + '">' + p.html + '</tr></table>' : '<div class="' + p.cls + '">' + p.html + '</div>';
+      document.body.appendChild(g); setTimeout(function () { g.remove(); }, 560);
+    });
+  }
+  function callout(t) { return t ? '<div class="callout">' + esc(t) + '</div>' : ''; }
+  var lastSql = '';
+  function sqlHtml(sql) {
+    var prevL = lastSql.split('\n'), plain = sql.split('\n'), h = hl(sql).split('\n');
+    lastSql = sql;
+    return h.map(function (l, i) { return prevL.indexOf(plain[i]) < 0 ? '<span class="nl">' + l + '</span>' : l; }).join('\n');
   }
   function countUps(root) {
     if (reduce()) return;
@@ -142,30 +185,37 @@
     var tableRes = st.stale ? null : res;
     if (st.stale && snapRes) res = snapRes; /* the page only holds the older answer */
 
+    var dbTip = '', appTip = '';
+    if (st.sql && res && !res.error && !st.stale) {
+      if (/order by|limit/i.test(st.sql) && !/where/i.test(st.sql)) dbTip = 'the table never moves';
+      else if (res.picked && res.picked[names[0]]) dbTip = 'picked ' + Object.keys(res.picked[names[0]]).length + ' of ' + dbNow[names[0]].rows.length + ' rows';
+      if (st.app === 'cards' || st.app === 'grid' || st.app === 'list' || !st.app || st.app === 'cards') appTip = '\u2713 ' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + ' \u2192 ' + res.rows.length + ' card' + (res.rows.length === 1 ? '' : 's');
+    }
     var opts = D.LESSONS.map(function (l) { return '<option value="' + l.id + '"' + (l.id === lesson.id ? ' selected' : '') + '>' + l.id + '. ' + esc(l.title) + (lessonDone(l) ? ' ✓' : '') + '</option>'; }).join('');
-    var pills = lesson.steps.map(function (s, i) { return '<button class="pill ' + (i === sidx ? 'on' : (done()[lesson.id + ':' + i] ? 'done' : '')) + '" data-s="' + i + '">' + (i + 1) + '. ' + esc(s.title) + '</button>'; }).join('');
+    var pills = lesson.steps.map(function (s, i) { return '<button class="pill ' + (i === sidx ? 'on' : (i < sidx ? 'past ' : '') + (done()[lesson.id + ':' + i] ? 'done' : '')) + '" data-s="' + i + '">' + (i + 1) + '. ' + esc(s.title) + '</button>'; }).join('');
     var rsHtml = '';
     if (res && !res.error) rsHtml = '<div class="rs">' + res.rows.slice(0, 5).map(function (r) { return '<div class="row">' + res.columns.map(function (c) { return '<span>' + cell(r[c]) + '</span>'; }).join('') + '</div>'; }).join('') + '<div class="cnt">' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + (res.rows.length > 5 ? ' (first 5 shown)' : '') + '</div></div>';
     else if (res && res.error) rsHtml = '<div class="err">' + esc(res.error) + '</div>';
     else rsHtml = '<div class="empty" style="padding:10px">' + (st.sql && st.run === false ? 'Waiting for the database…' : 'No query in this step.') + '</div>';
     var traceHtml = (res && !res.error && st.sql && !st.stale && res.trace) ? '<div class="box"><div class="lab"><span>How it ran</span><span>rows left after each stage</span></div>' + renderTrace(res) + '</div>' : '';
 
+    var prevView = snapshot(view);
     var key = lesson.id * 100 + sidx, dir = lastKey === null ? 'in' : (key >= lastKey ? 'next' : 'back');
     var pct = Math.round((sidx + 1) / lesson.steps.length * 100), from = lastLesson === lesson.id ? lastPct : 0;
     lastKey = key; lastLesson = lesson.id; lastPct = pct;
-    view.className = 'v-' + dir;
+    view.className = dir === 'in' || !prevView ? 'v-in' : 'v-flip';
     view.innerHTML = '<div class="learn-head"><select id="lsel" aria-label="Choose lesson">' + opts + '</select><span class="chip">' + esc(lesson.group) + '</span><span style="color:var(--muted)">' + esc(lesson.blurb) + '</span></div>' +
       '<div class="stepbar" aria-hidden="true"><i style="--from:' + from + '%;--to:' + pct + '%"></i></div>' +
       '<div class="learn-grid"><div><div class="stage">' +
-      '<section class="pane"><h4>Database <em>' + esc(names.join(', ')) + '</em></h4><div class="body">' + renderTables(dbNow, tableRes, names, prevSnap, false) + '</div></section>' +
+      '<section class="pane"><h4>Database <em>' + esc(names.join(', ')) + '</em></h4><div class="body">' + renderTables(dbNow, tableRes, names, prevSnap, false) + '</div>' + callout(dbTip) + '</section>' +
       '<section class="pane"><h4>Query result <em>' + (res && !res.error ? res.rows.length + ' rows' : '—') + '</em></h4><div class="body">' + (st.sql && st.run === false ? '<div class="empty">The query is on its way…</div>' : renderResult(res)) + '</div></section>' +
-      '<section class="pane"><h4>App <em>browser</em></h4><div class="body" style="padding:8px">' + renderApp(st.app, res, st, snapRes) + '</div></section>' +
+      '<section class="pane"><h4>App <em>browser</em></h4><div class="body" style="padding:8px">' + renderApp(st.app, res, st, snapRes) + '</div>' + callout(appTip) + '</section>' +
       '<div class="flow"><span class="dot" id="dot"></span></div></div>' +
       '<div class="steps">' + pills + '</div></div>' +
       '<aside class="side"><div class="box"><div class="lab"><span>Step ' + (sidx + 1) + ' / ' + lesson.steps.length + '</span><span>' + esc(lesson.title) + '</span></div><h3>' + esc(st.title) + '</h3><p>' + fmt(st.text) + '</p>' + (window.QLSound && QLSound.canSpeak ? '<div class="listen-row"><button class="btn ghost listen" id="listen" aria-label="Read this step aloud">🔊 Listen</button><select id="vsel" class="vsel" aria-label="Choose voice" title="Choose voice"></select></div>' : '') +
       '<div class="nav"><button class="btn ghost" id="prev"' + (sidx === 0 && lesson.id === 1 ? ' disabled' : '') + '>← Back</button><button class="btn" id="next">' + (sidx === lesson.steps.length - 1 ? (lesson.id === D.LESSONS.length ? 'Try challenges →' : 'Next lesson →') : 'Next step →') + '</button></div></div>' +
       '<div class="box"><div class="lab"><span>Result set</span></div>' + rsHtml + '</div>' +
-      (st.sql ? '<div class="box"><div class="lab"><span>SQL</span><a href="#/practice" data-try="' + esc(st.sql) + '" id="try">Try it →</a></div><pre class="sql">' + hl(st.sql) + '</pre></div>' : '') +
+      (st.sql ? '<div class="box"><div class="lab"><span>SQL</span><a href="#/practice" data-try="' + esc(st.sql) + '" id="try">Try it →</a></div><pre class="sql">' + sqlHtml(st.sql) + '</pre></div>' : '') +
       traceHtml + '</aside></div>';
 
     if (window.QLSound) QLSound.play(res && res.error ? 'err' : 'step');
@@ -183,21 +233,22 @@
       QLSound.speak(plain, function () { lb.classList.remove('speaking'); lb.textContent = '🔊 Listen'; });
     };
     $('#lsel').onchange = function () { location.hash = '#/learn/' + this.value; };
-    view.querySelectorAll('.pill').forEach(function (b) { b.onclick = function () { var t = +b.dataset.s; goTo('#/learn/' + lesson.id + '/' + (t + 1), t >= sidx ? 'next' : 'back'); }; });
+    view.querySelectorAll('.pill').forEach(function (b) { b.onclick = function () { var t = +b.dataset.s; goTo('#/learn/' + lesson.id + '/' + (t + 1)); }; });
     $('#prev').onclick = function () {
-      if (sidx > 0) goTo('#/learn/' + lesson.id + '/' + sidx, 'back');
-      else { var pl = D.LESSONS[lesson.id - 2]; goTo('#/learn/' + pl.id + '/' + pl.steps.length, 'back'); }
+      if (sidx > 0) goTo('#/learn/' + lesson.id + '/' + sidx);
+      else { var pl = D.LESSONS[lesson.id - 2]; goTo('#/learn/' + pl.id + '/' + pl.steps.length); }
     };
     $('#next').onclick = function () {
-      if (sidx < lesson.steps.length - 1) goTo('#/learn/' + lesson.id + '/' + (sidx + 2), 'next');
-      else if (lesson.id < D.LESSONS.length) goTo('#/learn/' + (lesson.id + 1), 'next');
-      else { if (window.QLSound) QLSound.play('done'); goTo('#/challenges', 'next'); }
+      if (sidx < lesson.steps.length - 1) goTo('#/learn/' + lesson.id + '/' + (sidx + 2));
+      else if (lesson.id < D.LESSONS.length) goTo('#/learn/' + (lesson.id + 1));
+      else { if (window.QLSound) QLSound.play('done'); goTo('#/challenges'); }
     };
     var nb = $('#next'); if (nb) { nb.innerHTML = nb.textContent.replace('→', '<span class="arr">→</span>'); nb.classList.add('next'); }
     countUps(view);
+    flip(view, prevView);
     var tr = $('#try'); if (tr) tr.onclick = function () { store.set('draft', st.sql); };
     var rf = $('#refresh');
-    if (rf) rf.onclick = function () { if (sidx < lesson.steps.length - 1) goTo('#/learn/' + lesson.id + '/' + (sidx + 2), 'next'); };
+    if (rf) rf.onclick = function () { if (sidx < lesson.steps.length - 1) goTo('#/learn/' + lesson.id + '/' + (sidx + 2)); };
     var dot = $('#dot');
     if (dot && st.sql && matchMedia('(min-width:1101px)').matches) { dot.className = 'dot ' + (st.kind === 'query' || st.kind === 'concept' ? 'go-r' : 'go-l'); }
   }
