@@ -231,7 +231,7 @@
     var traceHtml = (res && !res.error && st.sql && !st.stale && res.trace) ? '<div class="box tracebox"><div class="bx-h"><span class="bx-i">' + ico('trace') + '</span><b>How it ran</b><small>rows left after each stage</small></div>' + renderTrace(res) + '</div>' : '';
 
     view.className = dir === 'in' ? 'v-in' : 'v-flip v-' + dir;
-    view.innerHTML = '<div class="lesson"><div class="lesson-main">' +
+    view.innerHTML = '<div class="ql-learn"><div class="ql-learn-main">' +
       '<div class="cv" id="cv"><div class="cv-head">' +
         '<label class="crumb"><span class="crumb-ix">' + ico('panel', 15) + '</span><span class="crumb-n">' + pad2(lesson.id) + '</span><span class="crumb-g">' + esc(lesson.group) + '</span><span class="crumb-sep">›</span><select id="lsel" aria-label="Choose lesson">' + opts + '</select></label>' +
         '<div class="legend">' + legend + '</div></div>' +
