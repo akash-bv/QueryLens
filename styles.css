@@ -336,8 +336,8 @@ table.t tr.hit td{animation:glow 1s ease .6s both}
 .mono,.r,.badge,.crumb-n,.zl,.packet,.sql2{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 
 /* layout: canvas + stepper on the left, step panel on the right, filling the window */
-.lesson{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:14px;height:calc(100vh - 152px);height:calc(100dvh - 152px);min-height:600px}
-.lesson-main{display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px}
+.ql-learn{display:grid;grid-template-columns:minmax(0,1fr) 392px;gap:14px;height:calc(100vh - 152px);height:calc(100dvh - 152px);min-height:600px}
+.ql-learn-main{display:flex;flex-direction:column;min-width:0;min-height:0;gap:10px}
 .side{min-height:0;overflow:auto;gap:12px;padding:0 2px 2px 0;scrollbar-width:thin}
 
 /* the canvas */
@@ -548,7 +548,7 @@ pre.sql2{margin:0 -16px;padding:10px 0;background:var(--code);color:var(--codein
 .tab-ind.ready{transition:transform .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1),opacity .2s}
 
 @media(max-width:1100px){
-  .lesson{grid-template-columns:1fr;height:auto;min-height:0}
+  .ql-learn{grid-template-columns:1fr;height:auto;min-height:0}
   .cv{flex:none;height:560px}
   .side{overflow:visible}
 }
