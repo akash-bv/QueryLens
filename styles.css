@@ -750,10 +750,9 @@ pre.sql2{font-size:15px;margin:0 -20px;padding:14px 0}
   .top-right{gap:5px}
   .icon-btn,.srch{width:34px!important;height:34px!important;border-radius:10px}
   .srch{margin-left:auto;padding:0!important}
-  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:6px 12px 8px;gap:2px;overflow-x:auto;scrollbar-width:none;
-    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}
+  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:6px 8px 8px;gap:2px;justify-content:space-between;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
   .tabs::-webkit-scrollbar{display:none}
-  .tabs a{font-size:14.5px;padding:8px 12px;white-space:nowrap;flex:none}
+  .tabs a{font-size:14px;padding:8px 9px;white-space:nowrap;flex:0 1 auto;text-align:center}
   .tab-ind{top:6px;height:calc(100% - 14px)}
   main{padding:12px 12px 24px}
   h2.pg{font-size:26px}
@@ -797,8 +796,20 @@ pre.sql2{font-size:15px;margin:0 -20px;padding:14px 0}
   .pane .body,.box{overflow-x:auto}
   .foot{font-size:12.5px;padding:12px 16px}
 }
+@media(max-width:640px){
+  .pop-wrap{position:static}
+  .pop{position:fixed;left:10px;right:10px;top:var(--pop-top,108px);width:auto;max-height:calc(100vh - var(--pop-top,108px) - 10px);max-height:calc(100dvh - var(--pop-top,108px) - 10px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:16px}
+  .ovp .hero{flex-direction:column;align-items:stretch}
+  .ovp .hero-r{display:flex;justify-content:flex-start}
+}
 @media(max-width:420px){
-  .pop-wrap{display:none}
   .brand-text small{display:none}
+  .top-right{gap:4px}
+  .icon-btn,.srch{width:32px!important;height:32px!important}
+  .tabs a{font-size:13px;padding:7px 6px}
+}
+@media(max-width:374px){
+  .brand-text{display:none}
+  .tabs a{font-size:12.5px;padding:7px 5px}
 }
 @media(max-width:380px){.cv-zones button{padding:6px 8px;font-size:12.5px}.cv-ctrl button{width:32px;height:32px}}

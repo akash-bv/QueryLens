@@ -425,6 +425,7 @@
       e.stopPropagation(); var box = $(p[1]), willOpen = !box.classList.contains('open');
       closePops(willOpen ? p[0] : null);
       if (willOpen && p[0] === '#ov') box.innerHTML = hero();
+      if (willOpen) document.documentElement.style.setProperty('--pop-top', Math.round(document.querySelector('.top').getBoundingClientRect().bottom + 8) + 'px');
       box.classList.toggle('open', willOpen); this.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
     };
   });
