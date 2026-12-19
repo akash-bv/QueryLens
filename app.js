@@ -51,28 +51,11 @@
   }
   function renderTrace(res) {
     if (!res || res.error || !res.trace) return '';
+    var max = Math.max.apply(null, res.trace.map(function (s) { return s.n; }).concat([1]));
     return '<ol class="trace">' + res.trace.map(function (s, i) {
       var unit = s.n === 1 ? s.unit.replace(/s$/, '') : s.unit;
-      return '<li><span class="n">' + (i + 1) + '</span><b>' + esc(s.step) + '</b><em>' + s.n + ' ' + unit + '</em></li>';
+      return '<li style="--d:' + (i * 90) + 'ms"><span class="n">' + (i + 1) + '</span><b>' + esc(s.step) + '</b><span class="tb"><i style="width:' + Math.max(4, s.n / max * 100) + '%"></i></span><em>' + s.n + ' ' + unit + '</em></li>';
     }).join('') + '</ol>';
-  }
-  function renderApp(kind, res, st, snapRes) {
-    var shown = st.stale ? snapRes : res, body;
-    if (kind === 'loading' || !shown || shown.error) {
-      body = '<div class="cards"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
-    } else if (kind === 'stat') {
-      var r0 = shown.rows[0] || {}, k = shown.columns[0];
-      body = '<div class="statbox"><div class="n">' + cell(r0[k]) + '</div><small>' + esc(k) + '</small></div>';
-    } else if (kind === 'list') {
-      body = '<div class="lst">' + (shown.rows.length ? shown.rows.map(function (r) { return '<div>' + shown.columns.map(function (c) { return '<span>' + cell(r[c]) + '</span>'; }).join('') + '</div>'; }).join('') : '<div class="empty" style="padding:14px">Nothing to show.</div>') + '</div>';
-    } else {
-      var nameCol = shown.columns.indexOf('name') >= 0 ? 'name' : shown.columns[0];
-      var priceCol = shown.columns.indexOf('price') >= 0 ? 'price' : (shown.columns[1] || null);
-      body = '<div class="cards">' + shown.rows.map(function (r, i) {
-        return '<div class="card" style="animation-delay:' + i * 60 + 'ms"><div class="img"></div><b>' + cell(r[nameCol]) + '</b>' + (priceCol && priceCol !== nameCol ? '<span class="p">' + (priceCol === 'price' ? '$' : '') + cell(r[priceCol]) + '</span>' : '') + '</div>';
-      }).join('') + '</div>';
-    }
-    return '<div class="browser"><div class="bar"><i></i><i></i><i></i><span>shop.example/' + (kind === 'list' ? 'report' : 'products') + '</span><button id="refresh" ' + (st.stale ? '' : 'disabled') + '>Refresh</button></div><div class="shop"><h5>' + (kind === 'list' ? 'Report' : 'Our products') + '</h5>' + body + (st.stale ? '<div class="stale-note">Showing an older snapshot. The database has moved on.</div>' : '') + '</div></div>';
   }
 
 
@@ -94,59 +77,21 @@
 
 
   /* ---------- motion helpers ---------- */
-  var lastKey = null, lastLesson = null, lastPct = 0, leaving = false;
+  var lastKey = null, lastTrack = null;
   var reduce = function () { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; };
   function goTo(hash) { location.hash = hash; }
-  /* FLIP: rows and cards are keyed, remembered before each step, then glide from their old spot to the new one */
-  function keyed(root) {
-    var out = [], seen = {};
-    function add(el, k, mv) { var n = (seen[k] = (seen[k] || 0) + 1); out.push({ el: el, key: k + (n > 1 ? '#' + n : ''), mv: mv }); }
-    var panes = root.querySelectorAll('.stage .pane');
-    if (panes[0]) panes[0].querySelectorAll('tr').forEach(function (r, i) { if (i) add(r, 'd:' + r.cells[0].textContent, r.querySelectorAll('td')); });
-    if (panes[1]) panes[1].querySelectorAll('tr').forEach(function (r, i) { if (i) add(r, 'r:' + r.cells[0].textContent, r.querySelectorAll('td')); });
-    if (panes[2]) panes[2].querySelectorAll('.card').forEach(function (c) { add(c, 'a:' + c.textContent, [c]); });
-    root.querySelectorAll('.side .rs .row').forEach(function (r) { add(r, 's:' + r.textContent, [r]); });
-    return out;
-  }
-  function snapshot(root) {
-    if (!root.querySelector('.stage')) return null;
-    var m = {};
-    keyed(root).forEach(function (o) { var r = o.el.getBoundingClientRect(); m[o.key] = { x: r.left, y: r.top, w: r.width, h: r.height, tag: o.el.tagName, cls: o.el.className, html: o.el.innerHTML, ghost: o.key.charAt(0) === 'r' || o.key.charAt(0) === 'a' || o.key.charAt(0) === 's' }; });
-    return m;
-  }
-  function flip(root, prev) {
-    if (!prev || reduce()) return;
-    var BASE = 220, idx = 0, cur = keyed(root), now = {};
-    cur.forEach(function (o) {
-      now[o.key] = 1;
-      var p = prev[o.key], r = o.el.getBoundingClientRect(), d = idx++ * 55 + BASE;
-      if (p) {
-        var dx = p.x - r.left, dy = p.y - r.top;
-        if (Math.abs(dx) + Math.abs(dy) < 1) return;
-        o.mv.forEach(function (e) { e.style.transition = 'none'; e.style.transform = 'translate(' + dx + 'px,' + dy + 'px)'; e.style.position = 'relative'; e.style.zIndex = 3; });
-        void root.offsetWidth;
-        o.mv.forEach(function (e) { e.style.transition = 'transform .65s cubic-bezier(.3,.7,.2,1) ' + d + 'ms, box-shadow .3s'; e.style.transform = ''; e.classList.add('flying'); setTimeout(function () { e.classList.remove('flying'); e.style.transition = ''; e.style.position = ''; e.style.zIndex = ''; }, 650 + d + 30); });
-      } else {
-        o.mv.forEach(function (e) { e.style.animation = 'rowfade .4s ease ' + (40 + (d - BASE) ) + 'ms both'; });
-      }
-    });
-    Object.keys(prev).forEach(function (k) {
-      var p = prev[k]; if (now[k] || !p.ghost) return;
-      var g = document.createElement('div'); g.className = 'rowghost';
-      g.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + p.w + 'px;height:' + p.h + 'px';
-      g.innerHTML = p.tag === 'TR' ? '<table class="t"><tr class="' + p.cls + '">' + p.html + '</tr></table>' : '<div class="' + p.cls + '">' + p.html + '</div>';
-      document.body.appendChild(g); setTimeout(function () { g.remove(); }, 560);
-    });
-  }
-  var lastSql = '';
-  function sqlHtml(sql) {
-    var prevL = lastSql.split('\n'), plain = sql.split('\n'), h = hl(sql).split('\n');
-    lastSql = sql;
-    return h.map(function (l, i) { return prevL.indexOf(plain[i]) < 0 ? '<span class="nl">' + l + '</span>' : l; }).join('\n');
+  /* SQL with line numbers; lines that are new since the previous step of the same lesson are highlighted */
+  var lastSql = '', lastSqlLesson = null;
+  function sqlLines(sql, lessonId) {
+    var prev = lastSqlLesson === lessonId ? lastSql.split('\n') : [], plain = sql.split('\n'), h = hl(sql).split('\n');
+    lastSql = sql; lastSqlLesson = lessonId;
+    return h.map(function (l, i) {
+      return '<div class="ln' + (prev.indexOf(plain[i]) < 0 ? ' chg' : '') + '" style="--d:' + (i * 80) + 'ms"><i>' + (i + 1) + '</i><code>' + (l || ' ') + '</code></div>';
+    }).join('');
   }
   function countUps(root) {
     if (reduce()) return;
-    root.querySelectorAll('.trace em, .pane h4 em').forEach(function (el) {
+    root.querySelectorAll('.trace em').forEach(function (el) {
       var m = /^(\d+)(.*)$/.exec(el.textContent); if (!m) return;
       var end = +m[1], rest = m[2], t0 = null;
       function tick(t) { if (t0 === null) t0 = t; var p = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(end * e) + rest; if (p < 1) requestAnimationFrame(tick); }
@@ -168,11 +113,86 @@
     var b = document.querySelector(id); if (b && !b.disabled) { e.preventDefault(); b.click(); }
   });
 
-  /* ---------- LEARN ---------- */
+  /* ---------- LEARN: the canvas stage ---------- */
+  var HUE = { products: 'a', customers: 'b', orders: 'c' };
+  var ICO = {
+    table: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M3.5 14.5h17M9.5 9.5v10"/>',
+    result: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 12.5h8M8 16h5"/>',
+    code: '<path d="M9 8l-4 4 4 4M15 8l4 4-4 4"/>',
+    trace: '<path d="M4 19V5M4 19h16"/><path d="M8 15l3-4 3 2 4-6"/>',
+    panel: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/>',
+    play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>',
+    pause: '<path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="2.8"/>',
+    replay: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v4h4"/>',
+    minus: '<path d="M6 12h12"/>', plus: '<path d="M6 12h12M12 6v12"/>',
+    fit: '<path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/>',
+    right: '<path d="M5 12h14M13 6l6 6-6 6"/>', left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    speaker: '<path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z" fill="currentColor" stroke="none"/><path d="M15.5 9a4 4 0 0 1 0 6"/>'
+  };
+  function ico(name, size) { return '<svg viewBox="0 0 24 24" width="' + (size || 16) + '" height="' + (size || 16) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[name] + '</svg>'; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  /* fixed column widths so every row of a table, and its header, line up */
+  function gridCols(cols, rows) {
+    return cols.map(function (c) {
+      var m = String(c).length;
+      rows.forEach(function (r) { var v = r[c], s = v === null || v === undefined ? 'NULL' : String(v); if (s.length > m) m = s.length; });
+      return Math.ceil(Math.min(m, 16) * 7.6 + 16) + 'px'; /* 7.6px is about one character of the 12.5px monospace font */
+    }).join(' ');
+  }
+  function cellsHtml(cols, r, chg) { return cols.map(function (c) { return '<span' + (chg && chg[c] ? ' class="chg"' : '') + '>' + cell(r[c]) + '</span>'; }).join(''); }
+  function headHtml(cols) { return '<div class="r h">' + cols.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>'; }
+
+  function tableCard(name, t, prevSnap) {
+    var changed = {};
+    if (prevSnap && name === 'products') t.rows.forEach(function (r) { var o = prevSnap.filter(function (x) { return x.id === r.id; })[0]; if (!o) changed[r.id] = 'new'; else if (o.price !== r.price) changed[r.id] = 'price'; });
+    return '<div class="tcard" data-hue="' + (HUE[name] || 'a') + '" data-t="' + esc(name) + '">' +
+      '<div class="th"><span class="ti">' + ico('table', 14) + '</span><b>' + esc(name) + '</b><span class="badge">' + t.rows.length + ' rows</span></div>' +
+      '<div class="tg" style="--gt:' + gridCols(t.columns, t.rows) + '">' + headHtml(t.columns) +
+      t.rows.map(function (r) { var ch = changed[r.id]; return '<div class="r' + (ch === 'new' ? ' new' : '') + '" data-k="' + esc(name + ':' + r.id) + '">' + cellsHtml(t.columns, r, ch === 'price' ? { price: 1 } : null) + '</div>'; }).join('') +
+      '</div><i class="scan"></i></div>';
+  }
+  function resultCard(res, st) {
+    var ok = res && !res.error, n = ok ? res.rows.length : 0;
+    var head = '<div class="th"><span class="ti">' + ico('result', 14) + '</span><b>result</b>' + (st.stale ? '<span class="badge warn">old snapshot</span>' : '') + '<span class="badge">' + (ok ? n + ' row' + (n === 1 ? '' : 's') : '…') + '</span></div>', body;
+    if (!st.sql) body = '<div class="r0 idle">No query yet. The page has not asked for anything.</div>';
+    else if (st.run === false) body = '<div class="r0 idle"><span class="dots"><i></i><i></i><i></i></span>Waiting for the database…</div>';
+    else if (!ok) body = '<div class="err">' + esc(res.error) + '</div>';
+    else if (!n) body = '<div class="tg" style="--gt:' + gridCols(res.columns, []) + '">' + headHtml(res.columns) + '</div><div class="r0">0 rows. The query ran, nothing matched.</div>';
+    else body = '<div class="tg" style="--gt:' + gridCols(res.columns, res.rows) + '">' + headHtml(res.columns) +
+      res.rows.map(function (r, i) {
+        var o = (res.origins && res.origins[i] || []).map(function (x) { return x.t + ':' + x.id; }).join(' ');
+        return '<div class="r" data-i="' + i + '" data-o="' + esc(o) + '">' + cellsHtml(res.columns, r) + '</div>';
+      }).join('') + '</div>';
+    return '<div class="rcard" data-hue="r">' + head + body + '</div>';
+  }
+  function appCard(kind, res, st) {
+    var body, page = kind === 'list' ? 'report' : (kind === 'stat' ? 'dashboard' : 'products');
+    var title = kind === 'list' ? 'Report' : (kind === 'stat' ? 'Dashboard' : 'Our products');
+    if (kind === 'loading' || !res || res.error) body = '<div class="cards"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+    else if (kind === 'stat') {
+      var r0 = res.rows[0] || {};
+      body = '<div class="statbox" data-ai="0">' + res.columns.slice(0, 3).map(function (k) { return '<div class="st"><b' + (typeof r0[k] === 'number' ? ' data-n' : '') + '>' + cell(r0[k]) + '</b><small>' + esc(k) + '</small></div>'; }).join('') + '</div>';
+    } else if (kind === 'list') {
+      body = res.rows.length ? '<div class="lst">' + res.rows.map(function (r, i) { return '<div class="li" data-ai="' + i + '">' + res.columns.map(function (c) { return '<span>' + cell(r[c]) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>' : '<div class="empty">Nothing to show.</div>';
+    } else {
+      var nameCol = res.columns.indexOf('name') >= 0 ? 'name' : (res.columns.indexOf('product') >= 0 ? 'product' : res.columns[0]);
+      var priceCol = res.columns.indexOf('price') >= 0 ? 'price' : (res.columns.indexOf('cost') >= 0 ? 'cost' : (res.columns.filter(function (c) { return c !== nameCol; })[0] || null));
+      body = res.rows.length ? '<div class="cards">' + res.rows.map(function (r, i) {
+        var nm = r[nameCol] === null || r[nameCol] === undefined ? '?' : String(r[nameCol]);
+        return '<div class="card" data-ai="' + i + '"><div class="img" data-hue="' + 'abcd'.charAt(i % 4) + '"><span>' + esc(nm.charAt(0)) + '</span></div><b>' + cell(r[nameCol]) + '</b>' +
+          (priceCol ? '<span class="p">' + (priceCol === 'price' || priceCol === 'cost' ? '$' : '') + cell(r[priceCol]) + '</span>' : '') + '</div>';
+      }).join('') + '</div>' : '<div class="empty">Nothing to show.</div>';
+    }
+    return '<div class="appcard"><div class="browser"><div class="bar"><i></i><i></i><i></i><span>shop.example/' + page + '</span><button id="refresh" ' + (st.stale ? '' : 'disabled') + '>Refresh</button></div>' +
+      '<div class="shop"><h5>' + title + '</h5>' + body + (st.stale ? '<div class="stale-note">Showing an older snapshot. The database has moved on.</div>' : '') + '</div></div></div>';
+  }
+
+  var KIND = { concept: 'Concept', query: 'Query', result: 'Result', change: 'Data change' };
+  var stage = null;
   function learn(lid, sidx) {
     var lesson = D.LESSONS.filter(function (l) { return l.id === lid; })[0] || D.LESSONS[0];
     sidx = Math.max(0, Math.min(lesson.steps.length - 1, sidx || 0));
-    var st = lesson.steps[sidx];
+    var st = lesson.steps[sidx], last = sidx === lesson.steps.length - 1;
     markDone(lesson.id, sidx);
     (function () { var r = store.get('recent', []).filter(function (x) { return x.l !== lesson.id; }); r.unshift({ l: lesson.id, s: sidx }); store.set('recent', r.slice(0, 4)); })();
     var names = st.tables || lesson.tables || ['products'];
@@ -183,35 +203,63 @@
     var prevSnap = st.stale || st.fresh ? snapDb.products.rows : null;
     var tableRes = st.stale ? null : res;
     if (st.stale && snapRes) res = snapRes; /* the page only holds the older answer */
+    var mode = !st.sql ? 'none' : (st.run === false ? 'waiting' : (st.stale ? 'stale' : (res && res.error ? 'error' : 'run')));
 
-    var opts = D.LESSONS.map(function (l) { return '<option value="' + l.id + '"' + (l.id === lesson.id ? ' selected' : '') + '>' + l.id + '. ' + esc(l.title) + (lessonDone(l) ? ' ✓' : '') + '</option>'; }).join('');
-    var pills = lesson.steps.map(function (s, i) { return '<button class="pill ' + (i === sidx ? 'on' : (i < sidx ? 'past ' : '') + (done()[lesson.id + ':' + i] ? 'done' : '')) + '" data-s="' + i + '">' + (i + 1) + '. ' + esc(s.title) + '</button>'; }).join('');
-    var rsHtml = '';
-    if (res && !res.error) rsHtml = '<div class="rs">' + res.rows.slice(0, 5).map(function (r) { return '<div class="row">' + res.columns.map(function (c) { return '<span>' + cell(r[c]) + '</span>'; }).join('') + '</div>'; }).join('') + '<div class="cnt">' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + (res.rows.length > 5 ? ' (first 5 shown)' : '') + '</div></div>';
-    else if (res && res.error) rsHtml = '<div class="err">' + esc(res.error) + '</div>';
-    else rsHtml = '<div class="empty" style="padding:10px">' + (st.sql && st.run === false ? 'Waiting for the database…' : 'No query in this step.') + '</div>';
-    var traceHtml = (res && !res.error && st.sql && !st.stale && res.trace) ? '<div class="box"><div class="lab"><span>How it ran</span><span>rows left after each stage</span></div>' + renderTrace(res) + '</div>' : '';
-
-    var prevView = snapshot(view);
     var key = lesson.id * 100 + sidx, dir = lastKey === null ? 'in' : (key >= lastKey ? 'next' : 'back');
-    var pct = Math.round((sidx + 1) / lesson.steps.length * 100), from = lastLesson === lesson.id ? lastPct : 0;
-    lastKey = key; lastLesson = lesson.id; lastPct = pct;
-    view.className = dir === 'in' || !prevView ? 'v-in' : 'v-flip';
-    view.innerHTML = '<div class="learn-head"><select id="lsel" aria-label="Choose lesson">' + opts + '</select><span class="chip">' + esc(lesson.group) + '</span><span style="color:var(--muted)">' + esc(lesson.blurb) + '</span></div>' +
-      '<div class="stepbar" aria-hidden="true"><i style="--from:' + from + '%;--to:' + pct + '%"></i></div>' +
-      '<div class="learn-grid"><div><div class="stage">' +
-      '<section class="pane"><h4>Database <em>' + esc(names.join(', ')) + '</em></h4><div class="body">' + renderTables(dbNow, tableRes, names, prevSnap, false) + '</div>' + '</section>' +
-      '<section class="pane"><h4>Query result <em>' + (res && !res.error ? res.rows.length + ' rows' : '—') + '</em></h4><div class="body">' + (st.sql && st.run === false ? '<div class="empty">The query is on its way…</div>' : renderResult(res)) + '</div></section>' +
-      '<section class="pane"><h4>App <em>browser</em></h4><div class="body" style="padding:8px">' + renderApp(st.app, res, st, snapRes) + '</div>' + '</section>' +
-      '<div class="flow"><span class="dot" id="dot"></span></div></div>' +
-      '<div class="steps">' + pills + '</div></div>' +
-      '<aside class="side"><div class="box"><div class="lab"><span>Step ' + (sidx + 1) + ' / ' + lesson.steps.length + '</span><span>' + esc(lesson.title) + '</span></div><h3>' + esc(st.title) + '</h3><p>' + fmt(st.text) + '</p>' + (window.QLSound && QLSound.canSpeak ? '<div class="listen-row"><button class="btn ghost listen" id="listen" aria-label="Read this step aloud">🔊 Listen</button><select id="vsel" class="vsel" aria-label="Choose voice" title="Choose voice"></select></div>' : '') +
-      '<div class="nav"><button class="btn ghost" id="prev"' + (sidx === 0 && lesson.id === 1 ? ' disabled' : '') + '>← Back</button><button class="btn" id="next">' + (sidx === lesson.steps.length - 1 ? (lesson.id === D.LESSONS.length ? 'Try challenges →' : 'Next lesson →') : 'Next step →') + '</button></div></div>' +
-      '<div class="box"><div class="lab"><span>Result set</span></div>' + rsHtml + '</div>' +
-      (st.sql ? '<div class="box"><div class="lab"><span>SQL</span><a href="#/practice" data-try="' + esc(st.sql) + '" id="try">Try it →</a></div><pre class="sql">' + sqlHtml(st.sql) + '</pre></div>' : '') +
-      traceHtml + '</aside></div>';
+    var sameLesson = lastKey !== null && Math.floor(lastKey / 100) === lesson.id;
+    lastKey = key;
+    var oldTrack = view.querySelector('.sp-track'), trackFrom = sameLesson && oldTrack ? oldTrack.scrollLeft : null;
 
-    if (window.QLSound) QLSound.play(res && res.error ? 'err' : 'step');
+    var opts = D.LESSONS.map(function (l) { return '<option value="' + l.id + '"' + (l.id === lesson.id ? ' selected' : '') + '>' + esc(l.title) + (lessonDone(l) ? ' ✓' : '') + '</option>'; }).join('');
+    var d0 = done();
+    var steps = lesson.steps.map(function (s, i) {
+      var cls = i === sidx ? 'on' : (d0[lesson.id + ':' + i] ? 'done' : '');
+      return (i ? '<i class="sp-line' + (i <= sidx ? ' on' : '') + '" style="--d:' + (i * 40) + 'ms"></i>' : '') +
+        '<button class="sp ' + cls + '" data-s="' + i + '" aria-current="' + (i === sidx ? 'step' : 'false') + '"><span class="sp-n">' + (cls === 'done' ? '✓' : i + 1) + '</span><span class="sp-t">' + esc(s.title) + '</span></button>';
+    }).join('');
+    var legend = names.map(function (n) { return '<span><i data-hue="' + (HUE[n] || 'a') + '"></i>' + esc(n) + '</span>'; }).join('') + '<span><i class="pk"></i>picked by query</span>';
+
+    var nextLabel = !last ? 'Next: ' + lesson.steps[sidx + 1].title : (lesson.id < D.LESSONS.length ? 'Next lesson: ' + D.LESSONS[lesson.id].title : 'Try the challenges');
+    var rsHtml, rsCount = '';
+    if (res && !res.error && st.sql && st.run !== false) {
+      rsCount = '<span class="badge dark">' + res.rows.length + ' row' + (res.rows.length === 1 ? '' : 's') + '</span>';
+      rsHtml = res.rows.length ? '<div class="srs" style="--gt:repeat(' + res.columns.length + ',minmax(0,1fr))">' + headHtml(res.columns) +
+        res.rows.slice(0, 8).map(function (r, i) { return '<div class="r" data-si="' + i + '">' + cellsHtml(res.columns, r) + '</div>'; }).join('') +
+        (res.rows.length > 8 ? '<div class="more">+ ' + (res.rows.length - 8) + ' more rows on the canvas</div>' : '') + '</div>' : '<div class="empty sm">0 rows. Nothing matched.</div>';
+    } else if (res && res.error) rsHtml = '<div class="err">' + esc(res.error) + '</div>';
+    else rsHtml = '<div class="empty sm">' + (st.sql && st.run === false ? 'Waiting for the database…' : 'No query in this step.') + '</div>';
+    var traceHtml = (res && !res.error && st.sql && !st.stale && res.trace) ? '<div class="box tracebox"><div class="bx-h"><span class="bx-i">' + ico('trace') + '</span><b>How it ran</b><small>rows left after each stage</small></div>' + renderTrace(res) + '</div>' : '';
+
+    view.className = dir === 'in' ? 'v-in' : 'v-flip v-' + dir;
+    view.innerHTML = '<div class="lesson"><div class="lesson-main">' +
+      '<div class="cv" id="cv"><div class="cv-head">' +
+        '<label class="crumb"><span class="crumb-ix">' + ico('panel', 15) + '</span><span class="crumb-n">' + pad2(lesson.id) + '</span><span class="crumb-g">' + esc(lesson.group) + '</span><span class="crumb-sep">›</span><select id="lsel" aria-label="Choose lesson">' + opts + '</select></label>' +
+        '<div class="legend">' + legend + '</div></div>' +
+      '<div class="world"><svg class="wires" aria-hidden="true"></svg><div class="zones">' +
+        '<section class="zone z-db"><span class="zl">Database</span><div class="zc' + (names.length > 2 ? ' two' : '') + '">' + names.map(function (n) { return tableCard(n, dbNow[n], prevSnap); }).join('') + '</div></section>' +
+        '<section class="zone z-rs"><span class="zl">Query result</span>' + resultCard(res, st) + '</section>' +
+        '<section class="zone z-app"><span class="zl">App</span>' + appCard(st.app, res, st) + '</section>' +
+      '</div></div>' +
+      '<div class="cv-hint">drag to pan · scroll to zoom · double-click to fit</div>' +
+      '<div class="cv-ctrl"><button data-act="auto" aria-label="Autoplay">' + '<span class="i-play">' + ico('play') + '</span><span class="i-pause">' + ico('pause') + '</span></button>' +
+        '<button data-act="replay" aria-label="Replay this step" title="Replay this step">' + ico('replay') + '</button><span class="sep"></span>' +
+        '<button data-cam="out" aria-label="Zoom out" title="Zoom out">' + ico('minus') + '</button><span class="zoom" data-zoom>100%</span>' +
+        '<button data-cam="in" aria-label="Zoom in" title="Zoom in">' + ico('plus') + '</button><button data-cam="fit" aria-label="Fit to screen" title="Fit to screen">' + ico('fit') + '</button></div>' +
+      '</div>' +
+      '<nav class="stepper" aria-label="Steps"><div class="sp-track">' + steps + '</div><button class="sp-next" id="spn" aria-label="Next step">' + ico('right') + '</button></nav>' +
+      '</div>' +
+      '<aside class="side">' +
+        '<div class="box stepcard"><div class="sc-top"><span class="sc-n">Step ' + (sidx + 1) + ' / ' + lesson.steps.length + '</span><span class="kind k-' + esc(st.kind || 'concept') + '">' + (KIND[st.kind] || 'Step') + '</span></div>' +
+          '<h3>' + esc(st.title) + '</h3><p>' + fmt(st.text) + '</p>' +
+          (window.QLSound && QLSound.canSpeak ? '<div class="listen-row"><button class="btn ghost listen" id="listen" aria-label="Read this step aloud">' + ico('speaker') + ' <span>Listen</span></button><select id="vsel" class="vsel" aria-label="Choose voice" title="Choose voice"></select></div>' : '') +
+          '<div class="nav"><button class="btn ghost" id="prev"' + (sidx === 0 && lesson.id === 1 ? ' disabled' : '') + '>' + ico('left') + ' Back</button>' +
+          '<button class="btn next" id="next" title="' + esc(nextLabel) + '"><span class="nx-t">' + esc(nextLabel) + '</span><span class="arr">' + ico('right') + '</span></button></div></div>' +
+        '<div class="box rsbox"><div class="bx-h"><span class="bx-i">' + ico('result') + '</span><b>Result set</b>' + rsCount + '</div>' + rsHtml + '</div>' +
+        (st.sql ? '<div class="box sqlbox"><div class="bx-h"><span class="bx-i">' + ico('code') + '</span><b>SQL</b><a href="#/practice" id="try">Try it ' + ico('right', 13) + '</a></div><pre class="sql2">' + sqlLines(st.sql, lesson.id) + '</pre></div>' : '') +
+        traceHtml +
+      '</aside></div>';
+
+    if (window.QLSound) QLSound.play('step');
     var vs = $('#vsel');
     function fillVoices() {
       if (!vs) return; var list = QLSound.voices(), cur = QLSound.savedVoice();
@@ -220,32 +268,45 @@
     if (vs) { fillVoices(); try { window.speechSynthesis.onvoiceschanged = fillVoices; } catch (e) {} vs.onchange = function () { QLSound.setVoice(vs.value); QLSound.stop(); }; }
     var lb = $('#listen');
     if (lb) lb.onclick = function () {
-      if (QLSound.speaking()) { QLSound.stop(); lb.classList.remove('speaking'); lb.textContent = '🔊 Listen'; return; }
+      var lt = $('span', lb);
+      if (QLSound.speaking()) { QLSound.stop(); lb.classList.remove('speaking'); lt.textContent = 'Listen'; return; }
       var plain = st.title + '. ' + st.text.replace(/`/g, '').replace(/\*\*/g, '');
-      lb.classList.add('speaking'); lb.textContent = '⏹ Stop';
-      QLSound.speak(plain, function () { lb.classList.remove('speaking'); lb.textContent = '🔊 Listen'; });
+      lb.classList.add('speaking'); lt.textContent = 'Stop';
+      QLSound.speak(plain, function () { lb.classList.remove('speaking'); lt.textContent = 'Listen'; });
     };
     $('#lsel').onchange = function () { location.hash = '#/learn/' + this.value; };
-    view.querySelectorAll('.pill').forEach(function (b) { b.onclick = function () { var t = +b.dataset.s; goTo('#/learn/' + lesson.id + '/' + (t + 1)); }; });
+    view.querySelectorAll('.sp').forEach(function (b) { b.onclick = function () { goTo('#/learn/' + lesson.id + '/' + (+b.dataset.s + 1)); }; });
+    function next() {
+      if (!last) goTo('#/learn/' + lesson.id + '/' + (sidx + 2));
+      else if (lesson.id < D.LESSONS.length) goTo('#/learn/' + (lesson.id + 1));
+      else { if (window.QLSound) QLSound.play('done'); goTo('#/challenges'); }
+    }
     $('#prev').onclick = function () {
       if (sidx > 0) goTo('#/learn/' + lesson.id + '/' + sidx);
       else { var pl = D.LESSONS[lesson.id - 2]; goTo('#/learn/' + pl.id + '/' + pl.steps.length); }
     };
-    $('#next').onclick = function () {
-      if (sidx < lesson.steps.length - 1) goTo('#/learn/' + lesson.id + '/' + (sidx + 2));
-      else if (lesson.id < D.LESSONS.length) goTo('#/learn/' + (lesson.id + 1));
-      else { if (window.QLSound) QLSound.play('done'); goTo('#/challenges'); }
-    };
-    var nb = $('#next'); if (nb) { nb.innerHTML = nb.textContent.replace('→', '<span class="arr">→</span>'); nb.classList.add('next'); }
-    countUps(view);
-    flip(view, prevView);
+    $('#next').onclick = next; $('#spn').onclick = next;
     var tr = $('#try'); if (tr) tr.onclick = function () { store.set('draft', st.sql); };
-    var rf = $('#refresh');
-    if (rf) rf.onclick = function () { if (sidx < lesson.steps.length - 1) goTo('#/learn/' + lesson.id + '/' + (sidx + 2)); };
-    var dot = $('#dot');
-    if (false && dot) { dot.className = 'dot ' + (st.kind === 'query' || st.kind === 'concept' ? 'go-r' : 'go-l'); }
-  }
+    var rf = $('#refresh'); if (rf) rf.onclick = function () { if (!last) goTo('#/learn/' + lesson.id + '/' + (sidx + 2)); };
+    countUps(view);
 
+    /* keep the active step in view, gliding from where the stepper was */
+    var track = $('.sp-track'), on = $('.sp.on');
+    if (track && on) {
+      var target = on.offsetLeft - (track.clientWidth - on.offsetWidth) / 2;
+      if (trackFrom !== null && !reduce()) { track.scrollLeft = trackFrom; requestAnimationFrame(function () { track.scrollTo({ left: target, behavior: 'smooth' }); }); }
+      else track.scrollLeft = target;
+    }
+
+    var words = (st.title + ' ' + st.text).split(/\s+/).length;
+    stage = QLStage.create($('#cv'), {
+      key: lesson.id, mode: mode, picked: tableRes && !tableRes.error ? tableRes.picked : null,
+      label: st.sql ? (function (q) { q = q.replace(/\s+/g, ' ').replace(/;\s*$/, ''); return q.length > 26 ? q.slice(0, 24) + '…' : q; })(st.sql) : '',
+      readMs: Math.min(12000, 2600 + words * 230),
+      onNext: function () { if (!(last && lesson.id === D.LESSONS.length)) next(); }
+    });
+    stage.play();
+  }
   /* ---------- PRACTICE ---------- */
   function practice() {
     var draft = store.get('draft', D.PRACTICE_IDEAS[0].sql);
@@ -410,12 +471,21 @@
   }
 
   /* ---------- ROUTER ---------- */
+  /* a highlight that slides under the active tab */
+  var tabInd = document.createElement('span'); tabInd.className = 'tab-ind'; tabInd.setAttribute('aria-hidden', 'true'); $('#tabs').appendChild(tabInd);
+  function moveTabInd() {
+    var a = $('#tabs a.on'); if (!a) { tabInd.style.opacity = 0; return; }
+    tabInd.style.opacity = 1; tabInd.style.width = a.offsetWidth + 'px'; tabInd.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    if (!tabInd.classList.contains('ready')) requestAnimationFrame(function () { tabInd.classList.add('ready'); });
+  }
+  window.addEventListener('resize', moveTabInd);
   function route() {
     if (window.QLSound) QLSound.stop();
-    if (!/^#\/learn/.test(location.hash) && location.hash !== '') { lastKey = null; view.className = 'v-page'; }
+    if (!/^#\/learn/.test(location.hash) && location.hash !== '') { lastKey = null; view.className = 'v-page'; if (stage) { stage.stop(); stage = null; } }
     var p = (location.hash || '#/learn/1').replace(/^#\/?/, '').split('/');
     var tab = p[0] || 'learn';
     document.querySelectorAll('#tabs a').forEach(function (a) { a.classList.toggle('on', a.dataset.tab === tab); });
+    moveTabInd();
     try {
       if (tab === 'practice') practice();
       else if (tab === 'challenges') challenges();

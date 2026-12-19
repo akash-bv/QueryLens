@@ -430,6 +430,12 @@
       columns: keys,
       rows: recs.map(function (r) { var o = {}; keys.forEach(function (k, i) { o[k] = r.vals[i]; }); return o; }),
       picked: picked,
+      /* for each result row, the source rows it was built from (drives the row-flight animation) */
+      origins: recs.map(function (r) {
+        var seen = {}, out = [];
+        r.tuples.forEach(function (tp) { tp.forEach(function (row, si) { if (!row) return; var k = sources[si].key + ':' + row.id; if (!seen[k]) { seen[k] = 1; out.push({ t: sources[si].key, id: row.id }); } }); });
+        return out;
+      }),
       aggregated: grouped,
       trace: trace,
       tables: sources.map(function (s) { return s.key; }).filter(function (k, i, a) { return a.indexOf(k) === i; })

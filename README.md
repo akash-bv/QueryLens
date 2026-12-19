@@ -1,6 +1,6 @@
 # QueryLens
 
-Learn SQL by watching a query run. Interactive lessons show a query travelling from an app to a database and back, with joins, grouping, practice and auto-checked challenges. Everything runs in the browser with fictional data.
+See how SQL queries work, step by step. Each lesson plays on a canvas you can pan and zoom: the query travels to the database, the matching rows light up and fly into the result, then into the app. Includes joins, grouping, practice and auto-checked challenges. Everything runs in the browser with fictional data.
 
 Designed and built by Akash B V.
 
