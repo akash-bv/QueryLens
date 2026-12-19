@@ -241,6 +241,7 @@
         '<section class="zone z-app"><span class="zl">App</span>' + appCard(st.app, res, st) + '</section>' +
       '</div></div>' +
       '<div class="cv-hint">drag to pan · scroll to zoom · double-click to fit</div>' +
+      '<div class="cv-zones" role="group" aria-label="Show part of the canvas"><button data-zone="db">Database</button><button data-zone="rs">Result</button><button data-zone="app">App</button></div>' +
       '<div class="cv-ctrl"><button data-act="auto" aria-label="Autoplay">' + '<span class="i-play">' + ico('play') + '</span><span class="i-pause">' + ico('pause') + '</span></button>' +
         '<button data-act="replay" aria-label="Replay this step" title="Replay this step">' + ico('replay') + '</button><span class="sep"></span>' +
         '<button data-cam="out" aria-label="Zoom out" title="Zoom out">' + ico('minus') + '</button><span class="zoom" data-zoom>100%</span>' +
@@ -476,6 +477,7 @@
   function moveTabInd() {
     var a = $('#tabs a.on'); if (!a) { tabInd.style.opacity = 0; return; }
     tabInd.style.opacity = 1; tabInd.style.width = a.offsetWidth + 'px'; tabInd.style.transform = 'translateX(' + a.offsetLeft + 'px)';
+    var tb = $('#tabs'); if (tb.scrollWidth > tb.clientWidth) tb.scrollTo({ left: a.offsetLeft - (tb.clientWidth - a.offsetWidth) / 2, behavior: tabInd.classList.contains('ready') ? 'smooth' : 'auto' });
     if (!tabInd.classList.contains('ready')) requestAnimationFrame(function () { tabInd.classList.add('ready'); });
   }
   window.addEventListener('resize', moveTabInd);
