@@ -730,3 +730,75 @@ pre.sql2{font-size:15px;margin:0 -20px;padding:14px 0}
 .bar-fill{background:var(--blue)}
 
 @media(max-width:1100px){.ql-learn{grid-template-columns:1fr}}
+
+/* ===================================================================
+   Phones and small tablets
+   =================================================================== */
+.cv-zones{display:none}
+.btn{white-space:nowrap}
+.nav{flex-wrap:wrap}
+@media(max-width:1100px){
+  .ql-learn{grid-template-columns:minmax(0,1fr)}
+  .ql-learn-main,.side,.side>.box{min-width:0}
+}
+@media(max-width:640px){
+  /* header: brand + icons on one row, tabs scroll underneath */
+  .top{padding:8px 12px 0;gap:8px 6px}
+  .brand{gap:8px;min-width:0}
+  .logo{width:32px;height:32px}
+  .brand-text{font-size:18px}.brand-text small{font-size:10.5px}
+  .top-right{gap:5px}
+  .icon-btn,.srch{width:34px!important;height:34px!important;border-radius:10px}
+  .srch{margin-left:auto;padding:0!important}
+  .tabs{order:3;width:calc(100% + 24px);margin:0 -12px;padding:6px 12px 8px;gap:2px;overflow-x:auto;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 24px),transparent)}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{font-size:14.5px;padding:8px 12px;white-space:nowrap;flex:none}
+  .tab-ind{top:6px;height:calc(100% - 14px)}
+  main{padding:12px 12px 24px}
+  h2.pg{font-size:26px}
+  .box{padding:15px 16px;border-radius:16px}
+
+  /* learn: canvas shows one zone at a time, with buttons to switch */
+  .ql-learn{gap:12px}
+  .ql-learn-main{gap:8px}
+  .cv{height:min(540px,64vh);border-radius:16px;touch-action:none}
+  .cv-head{top:8px;left:8px;right:8px}
+  .crumb{padding:4px 10px 4px 4px;max-width:100%}
+  .crumb-ix{width:28px;height:28px}
+  .crumb select{font-size:14.5px;max-width:none;min-width:0;flex:1}
+  .cv-hint{display:none}
+  .cv-zones{display:flex;position:absolute;left:8px;bottom:8px;z-index:5;padding:3px;gap:2px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px}
+  .cv-zones button{border:0;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:7px 10px;border-radius:9px;transition:background .2s,color .2s}
+  .cv-zones button.on{background:var(--blue);color:#fff}
+  .cv-ctrl{right:8px;bottom:8px;padding:3px}
+  .cv-ctrl [data-cam=in],.cv-ctrl [data-cam=out],.cv-ctrl .zoom,.cv-ctrl .sep,.cv-ctrl [data-cam=fit]{display:none}
+  .cv-ctrl button{width:34px;height:34px}
+  .zc.two{grid-template-columns:auto}
+  .stepper{padding:5px 6px;border-radius:14px}
+  .sp{font-size:14px}
+  .sp-n{width:26px;height:26px}
+  .sp-next{width:36px;height:36px}
+  .stepcard h3{font-size:23px}
+  .stepcard p{font-size:16px}
+  .stepcard .nav{flex-wrap:nowrap}
+  .listen-row,.voice-row{flex-wrap:wrap}
+  .vsel{min-width:0}
+  pre.sql2{margin:0 -16px;font-size:14px}
+  .trace .tb{flex-basis:44px}
+  .bx-h small{display:none}
+
+  /* other pages */
+  .chal-grid{grid-template-columns:minmax(0,1fr)}
+  .chal .nav .btn{flex:1}
+  .chal .nav .btn[data-act=check]{flex-basis:100%}
+  .cs-grid{grid-template-columns:minmax(0,1fr)}
+  .practice{grid-template-columns:minmax(0,1fr)}
+  .pane .body,.box{overflow-x:auto}
+  .foot{font-size:12.5px;padding:12px 16px}
+}
+@media(max-width:420px){
+  .pop-wrap{display:none}
+  .brand-text small{display:none}
+}
+@media(max-width:380px){.cv-zones button{padding:6px 8px;font-size:12.5px}.cv-ctrl button{width:32px;height:32px}}

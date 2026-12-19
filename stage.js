@@ -52,9 +52,27 @@
     var cv = this.cv; cv.classList.add('cam-anim');
     clearTimeout(this._ca); this._ca = setTimeout(function () { cv.classList.remove('cam-anim'); }, 560);
   };
+  P.narrow = function () { return this.cv.clientWidth < 640; };
+  /* phones: frame one zone (db, rs or app) at a readable size instead of all three at once */
+  P.focus = function (name, animate) {
+    var cv = this.cv, z = this.world.querySelector('.z-' + name);
+    if (!z || !cv.clientWidth) return;
+    var p = this.pos(z), side = 12, top = 58;
+    var s = clamp((cv.clientWidth - side * 2) / p.w, 0.3, 1);
+    cam.s = s;
+    cam.x = (cv.clientWidth - p.w * s) / 2 - p.x * s;
+    cam.y = top - p.y * s;
+    this.zone = name;
+    cv.querySelectorAll('[data-zone]').forEach(function (b) {
+      var on = b.dataset.zone === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (animate) this.anim();
+    this.apply();
+  };
   P.fit = function (animate) {
     var cv = this.cv, w = this.zones.offsetWidth, h = this.zones.offsetHeight;
     if (!w || !h) return;
+    if (this.narrow()) { this.focus(this.zone || 'db', animate); return; }
     var top = 62, bottom = 62, side = 26;
     var aw = cv.clientWidth - side * 2, ah = cv.clientHeight - top - bottom;
     var s = clamp(Math.min(aw / w, ah / h), 0.3, 1.08);
@@ -71,13 +89,24 @@
     this.apply();
   };
   P.bind = function () {
-    var self = this, cv = this.cv, drag = null;
+    var self = this, cv = this.cv, drag = null, pts = {}, pinch = null;
+    function two() { var k = Object.keys(pts); return k.length === 2 ? [pts[k[0]], pts[k[1]]] : null; }
     function ui(t) { return t.closest && t.closest('button, select, a, input, .cv-ctrl, .crumb, .legend'); }
     cv.addEventListener('pointerdown', function (e) {
       if (e.button !== 0 || ui(e.target)) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var p2 = two();
+      if (p2) { drag = null; pinch = { d: Math.hypot(p2[0].x - p2[1].x, p2[0].y - p2[1].y) || 1 }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} return; }
       drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, id: e.pointerId, moved: false };
     });
     cv.addEventListener('pointermove', function (e) {
+      if (pts[e.pointerId]) pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var p2 = pinch && two();
+      if (p2) {
+        var d = Math.hypot(p2[0].x - p2[1].x, p2[0].y - p2[1].y) || 1, r = cv.getBoundingClientRect();
+        self.zoomAt((p2[0].x + p2[1].x) / 2 - r.left, (p2[0].y + p2[1].y) / 2 - r.top, d / pinch.d, false);
+        pinch.d = d; self.apply(); return;
+      }
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved) {
@@ -87,7 +116,7 @@
       }
       cam.x = drag.cx + dx; cam.y = drag.cy + dy; cam.user = true; self.apply();
     });
-    function end() { drag = null; cv.classList.remove('grabbing'); }
+    function end(e) { delete pts[e.pointerId]; if (!two()) pinch = null; drag = null; cv.classList.remove('grabbing'); }
     cv.addEventListener('pointerup', end);
     cv.addEventListener('pointercancel', end);
     cv.addEventListener('wheel', function (e) {
@@ -104,6 +133,9 @@
         else if (a === 'out') self.zoomAt(cx, cy, 1 / 1.25, true);
         else { cam.user = false; self.fit(true); }
       };
+    });
+    cv.querySelectorAll('[data-zone]').forEach(function (b) {
+      b.onclick = function () { cam.user = false; self.focus(b.dataset.zone, true); };
     });
     var rp = cv.querySelector('[data-act=replay]');
     if (rp) rp.onclick = function () { rp.classList.remove('spin'); void rp.offsetWidth; rp.classList.add('spin'); self.play(); };
@@ -124,7 +156,7 @@
 
   /* ---------- geometry (all in world coordinates, so it follows pan and zoom) ---------- */
   P.pos = function (el) {
-    var r = el.getBoundingClientRect(), w = this.world.getBoundingClientRect(), s = cam.s;
+    var r = el.getBoundingClientRect(), w = this.world.getBoundingClientRect(), s = (w.width / this.world.offsetWidth) || cam.s;
     return { x: (r.left - w.left) / s, y: (r.top - w.top) / s, w: r.width / s, h: r.height / s };
   };
   P.wires = function () {
@@ -280,6 +312,9 @@
     }
     show(rows, false); show(items, false); show(side, false); show(extra, false);
     if (svg) svg.classList.add('live');
+    var follow = this.narrow() && !cam.user;
+    function cut(name, at) { if (follow) self.later(function () { self.focus(name, true); }, at); }
+    if (follow && this.zone !== 'db') this.focus('db', true);
     var t = this.packet(o.label);
     if (o.mode === 'waiting') { this.finish(); return; }
 
@@ -298,6 +333,7 @@
       self.light(true);
     }, t);
     t += 560;
+    cut('rs', t + 80);
 
     /* rows fly from the table into the result */
     var end = t, budget = 60;
@@ -318,6 +354,7 @@
 
     /* result rows fly on into the app */
     var t2 = end + 160, end2 = t2;
+    if (items.length) cut('app', t2 + 80);
     items.forEach(function (it, i) {
       var src = rows[i];
       if (!src) { self.later(function () { land(it); }, t2); return; }

@@ -165,7 +165,8 @@ Free GitHub Pages generally needs a public repository on a personal account. Che
 - Sound and voice cannot be heard by the developer's test tools, so volume and tone may need adjusting.
 - Certificate has no verification and can be forged by editing browser data.
 - Search matches words and does not fix spelling mistakes.
-- On the Learn canvas the mouse wheel zooms instead of scrolling the page. Touch screens can pan with one finger but have no pinch zoom; use the + and − buttons.
+- On the Learn canvas the mouse wheel zooms instead of scrolling the page. On touch screens one finger pans the canvas and two fingers pinch to zoom, so the page scrolls only when you touch outside the canvas.
+- On phones (canvas narrower than 640px) the canvas shows one zone at a time at a readable size: Database, Result or App. The camera follows the rows during the animation, and three buttons at the bottom left switch zones. The zoom buttons are hidden there.
 - Progress does not sync between devices.
 
 ---
