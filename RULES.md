@@ -73,7 +73,7 @@ Notes:
 - Opens a small card with the course summary, overall progress and shortcuts. Click again to close.
 
 **Theme**
-- "Midnight Neon" theme: dark navy with cyan and violet accents, glass panels and soft glow. Dark is the default for new visitors; the toggle switches to a light version with the same accents (saved in `ql-theme`). The theme styles are the "v5" section at the end of `styles.css`.
+- Warm outline theme: cream paper (light) or charcoal (dark), terracotta accent, thick ink outlines with solid offset shadows on cards and rows. Follows the visitor's system light/dark setting until they use the toggle (saved in `ql-theme`). The theme styles are the "v6" section at the end of `styles.css`.
 - A LinkedIn icon button in the header (and a link in the footer) opens Akash B V's LinkedIn profile in a new tab.
 
 **Certificate**
