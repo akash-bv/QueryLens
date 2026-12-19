@@ -41,7 +41,11 @@ Notes:
 ## 3. Features and how they behave
 
 **Learn**
-- Each step shows the Database, Query result and App panes, the SQL, and a "How it ran" panel with the row count after each stage.
+- Each step plays on a canvas with three areas: Database, Query result and App. The canvas can be dragged to pan, scrolled to zoom and double-clicked to fit; the corner controls do the same, plus Replay and Autoplay.
+- When a step runs, a small query packet travels from the app to the database, the table is scanned, the rows the query uses light up and the rest fade. Copies of the used rows fly into their place in the result (several rows flying into one show grouping or a join), and each result row then flies into the app as a card, list item or number.
+- Autoplay moves to the next step on its own after the animation and some reading time. It is off until the visitor presses play.
+- With the system setting "reduce motion" on, everything appears at once with no movement.
+- The panel on the right shows the step, a Next button naming the next step, the result set, the SQL with line numbers (lines new since the previous step are highlighted) and "How it ran", with a bar for the row count after each stage. A stepper under the canvas lists every step of the lesson.
 - A **Listen** button reads the step aloud using the browser's built-in speech. The voice depends on the visitor's device and browser.
 - A voice dropdown next to it lets the visitor choose. "Auto" prefers a female voice, guessed from the voice's name, because browsers do not say whether a voice is male or female. The choice is saved in the browser (`ql-voice`).
 
@@ -117,7 +121,8 @@ QueryLens has its own mini SQL engine. It is a teaching tool, not a full databas
 | `styles.css` | All styling, light and dark mode |
 | `engine.js` | The SQL engine: tokenizer, parser, executor |
 | `lessons.js` | All content: tables, lessons, steps, challenges, cheatsheet |
-| `app.js` | Pages, routing, challenge checker, progress, certificate form |
+| `app.js` | Pages, routing, the Learn layout, challenge checker, progress, certificate form |
+| `stage.js` | The Learn canvas: pan and zoom, and the query animation (packet, scan, rows flying to the result and the app) |
 | `search.js` | Cmd/Ctrl + K search palette |
 | `sound.js` | Sound effects and the Listen voice |
 | `certificate.js` | Draws the certificate and exports PNG and PDF |
@@ -159,6 +164,7 @@ Free GitHub Pages generally needs a public repository on a personal account. Che
 - Sound and voice cannot be heard by the developer's test tools, so volume and tone may need adjusting.
 - Certificate has no verification and can be forged by editing browser data.
 - Search matches words and does not fix spelling mistakes.
+- On the Learn canvas the mouse wheel zooms instead of scrolling the page. Touch screens can pan with one finger but have no pinch zoom; use the + and − buttons.
 - Progress does not sync between devices.
 
 ---
@@ -166,7 +172,8 @@ Free GitHub Pages generally needs a public repository on a personal account. Che
 ## 10. Quick checklist before sharing the link
 
 - [ ] Open the live link and hard-refresh.
-- [ ] Open lesson 8 (Joins) and click through all steps.
+- [ ] Open lesson 8 (Joins) and click through all steps. Watch the rows fly from the tables into the result and the app.
+- [ ] On the canvas: drag, scroll to zoom, double-click to fit, press Replay and Autoplay.
 - [ ] Run a query in Practice and check "How it ran" appears.
 - [ ] Open the Cmd/Ctrl + K search and open a result.
 - [ ] Switch dark mode on and off.
