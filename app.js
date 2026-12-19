@@ -136,7 +136,7 @@
     return cols.map(function (c) {
       var m = String(c).length;
       rows.forEach(function (r) { var v = r[c], s = v === null || v === undefined ? 'NULL' : String(v); if (s.length > m) m = s.length; });
-      return Math.ceil(Math.min(m, 16) * 7.6 + 16) + 'px'; /* 7.6px is about one character of the 12.5px monospace font */
+      return Math.ceil(Math.min(m, 16) * 8.5 + 18) + 'px'; /* 8.5px is about one character of the 14px monospace font */
     }).join(' ');
   }
   function cellsHtml(cols, r, chg) { return cols.map(function (c) { return '<span' + (chg && chg[c] ? ' class="chg"' : '') + '>' + cell(r[c]) + '</span>'; }).join(''); }

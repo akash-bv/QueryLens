@@ -73,7 +73,8 @@ Notes:
 - Opens a small card with the course summary, overall progress and shortcuts. Click again to close.
 
 **Theme**
-- One blue theme, with a light and dark mode toggle.
+- "Midnight Neon" theme: dark navy with cyan and violet accents, glass panels and soft glow. Dark is the default for new visitors; the toggle switches to a light version with the same accents (saved in `ql-theme`). The theme styles are the "v5" section at the end of `styles.css`.
+- A LinkedIn icon button in the header (and a link in the footer) opens Akash B V's LinkedIn profile in a new tab.
 
 **Certificate**
 - Unlocks only at **100%**: all 42 lesson steps visited and all 12 challenges solved.
@@ -179,4 +180,5 @@ Free GitHub Pages generally needs a public repository on a personal account. Che
 - [ ] Switch dark mode on and off.
 - [ ] Turn sound on and run a query. Press Listen on a step.
 - [ ] Check Progress shows the locked certificate box.
-- [ ] Footer shows "designed & built by Akash B V" and the copyright line.
+- [ ] Footer shows "designed & built by Akash B V", the LinkedIn link and the copyright line.
+- [ ] The header LinkedIn button opens the profile in a new tab.
