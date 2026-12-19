@@ -73,7 +73,7 @@ Notes:
 - Opens a small card with the course summary, overall progress and shortcuts. Click again to close.
 
 **Theme**
-- Warm outline theme: cream paper (light) or charcoal (dark), terracotta accent, thick ink outlines with solid offset shadows on cards and rows. Follows the visitor's system light/dark setting until they use the toggle (saved in `ql-theme`). The theme styles are the "v6" section at the end of `styles.css`.
+- Blue outline theme: cool paper (light) or navy charcoal (dark), blue accent, thick ink outlines with solid offset shadows on cards and rows. Follows the visitor's system light/dark setting until they use the toggle (saved in `ql-theme`). The theme styles are the "v6" section at the end of `styles.css`.
 - A LinkedIn icon button in the header (and a link in the footer) opens Akash B V's LinkedIn profile in a new tab.
 
 **Certificate**

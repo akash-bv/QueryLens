@@ -560,26 +560,26 @@ pre.sql2{margin:0 -16px;padding:10px 0;background:var(--code);color:var(--codein
 
 
 /* ===================================================================
-   v6: Warm outline theme. Cream paper (light) or charcoal (dark),
-   terracotta accent, thick ink outlines with solid offset shadows.
+   v6: Blue outline theme. Cool paper (light) or navy charcoal (dark),
+   blue accent, thick ink outlines with solid offset shadows.
    ~15% larger type than v4.
    =================================================================== */
 :root{
-  --bg:#f4efe7;--panel:#fffcf7;--panel2:#f5efe6;--ink:#1d1a17;--muted:#7a7068;--line:#e4dacd;--edge:#1d1a17;
-  --blue:#d4603c;--blue-d:#b84a28;--blue-l:#f9dfd3;--blue-ll:#fcefe8;
-  --btn1:#d9653f;--btn2:#d4603c;--acc2:#d4603c;
-  --code:#24201d;--codeink:#efe7dc;--shadow:0 1px 2px rgba(60,40,20,.06);
-  --cv:#f7f2ea;--grid:rgba(70,50,30,.045);--grid-major:rgba(70,50,30,.085);--zone:rgba(70,50,30,.2);--row:#fffcf7;--wire:#cbbfae;
+  --bg:#f2f5fb;--panel:#ffffff;--panel2:#eef2fa;--ink:#141a2e;--muted:#69728c;--line:#dde3f0;--edge:#141a2e;
+  --blue:#2f5bea;--blue-d:#2147c9;--blue-l:#dfe7fd;--blue-ll:#eff3fe;
+  --btn1:#3563f0;--btn2:#2f5bea;--acc2:#2f5bea;
+  --code:#141a2e;--codeink:#e3e9f7;--shadow:0 1px 2px rgba(20,30,70,.06);
+  --cv:#f7f9fd;--grid:rgba(30,50,110,.045);--grid-major:rgba(30,50,110,.085);--zone:rgba(30,50,110,.2);--row:#ffffff;--wire:#bfc8de;
 }
 [data-theme=dark]{
-  --bg:#171513;--panel:#211e1b;--panel2:#2a2623;--ink:#f2ece4;--muted:#a39a90;--line:#38322d;--edge:#d6cec4;
-  --blue:#e4744e;--blue-d:#f0916f;--blue-l:#40261b;--blue-ll:#2d1d16;
-  --btn1:#e4744e;--btn2:#dc6a44;--acc2:#e4744e;
-  --code:#1b1815;--codeink:#ece4d9;--shadow:0 1px 2px rgba(0,0,0,.3);
-  --cv:#1c1a17;--grid:rgba(255,240,220,.035);--grid-major:rgba(255,240,220,.065);--zone:rgba(255,240,220,.16);--row:#211e1b;--wire:#4b433c;
+  --bg:#11141c;--panel:#1a1e29;--panel2:#232836;--ink:#eceff7;--muted:#99a1b8;--line:#2f3546;--edge:#cfd6e6;
+  --blue:#5b82ff;--blue-d:#86a3ff;--blue-l:#1f2c57;--blue-ll:#18213f;
+  --btn1:#4f78fb;--btn2:#4570f5;--acc2:#5b82ff;
+  --code:#0d1019;--codeink:#e3e9f7;--shadow:0 1px 2px rgba(0,0,0,.3);
+  --cv:#151924;--grid:rgba(200,215,255,.035);--grid-major:rgba(200,215,255,.065);--zone:rgba(200,215,255,.16);--row:#1a1e29;--wire:#3d4560;
 }
-[data-hue=a]{--hc:#d4603c;--hs:#fbe3d8}[data-hue=b]{--hc:#2f8f7a;--hs:#d9efe8}[data-hue=c]{--hc:#c48a12;--hs:#f8ecc9}[data-hue=d]{--hc:#7d5bb5;--hs:#ebe2f7}[data-hue=r]{--hc:var(--blue);--hs:var(--blue-l)}
-[data-theme=dark] [data-hue=a]{--hc:#e8774f;--hs:#3d241b}[data-theme=dark] [data-hue=b]{--hc:#55b89e;--hs:#17322a}[data-theme=dark] [data-hue=c]{--hc:#e0a93a;--hs:#3a2c12}[data-theme=dark] [data-hue=d]{--hc:#a88be0;--hs:#2b2240}
+[data-hue=a]{--hc:#2f5bea;--hs:#e0e8fd}[data-hue=b]{--hc:#2f8f7a;--hs:#d9efe8}[data-hue=c]{--hc:#c48a12;--hs:#f8ecc9}[data-hue=d]{--hc:#d9466f;--hs:#fbe1e8}[data-hue=r]{--hc:var(--blue);--hs:var(--blue-l)}
+[data-theme=dark] [data-hue=a]{--hc:#6b8dff;--hs:#1e2b55}[data-theme=dark] [data-hue=b]{--hc:#55b89e;--hs:#17322a}[data-theme=dark] [data-hue=c]{--hc:#e0a93a;--hs:#3a2c12}[data-theme=dark] [data-hue=d]{--hc:#f0739a;--hs:#3f1a28}
 
 /* base + type */
 body,[data-theme=dark] body{background:var(--bg);font-size:16.5px;-webkit-font-smoothing:antialiased}
@@ -607,7 +607,7 @@ pre.sql{font-size:14.5px}
 .rs{font-size:14.5px}.chal h3{font-size:19px}
 .okmsg,.warnmsg,.hintmsg{font-size:15px}.vsel{font-size:14.5px}
 .nul{font-style:normal;opacity:1;font-size:.78em;letter-spacing:.04em;border:1.5px dashed var(--muted);border-radius:5px;padding:1px 5px}
-.kw{color:#f0855d}.str{color:#a9c98b}.num{color:#e8b86b}
+.kw{color:#8aa8ff}.str{color:#a9c98b}.num{color:#e8b86b}
 .box p code,.cs code.inl{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
 [data-theme=dark] .box p code,[data-theme=dark] .chip,[data-theme=dark] .trace .n{color:var(--ink)}
 
