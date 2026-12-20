@@ -31,7 +31,8 @@
     current = this;
     this.cv = cv; this.world = cv.querySelector('.world'); this.zones = cv.querySelector('.zones');
     this.opts = opts || {}; this.tok = 0; this.timers = []; this.nextT = null; this.finished = false;
-    if (cam.key !== this.opts.key) { cam.user = false; cam.key = this.opts.key; }
+    /* a new lesson resets the camera; on phones every new step does, so a stray swipe never stops the camera following the rows */
+    if (cam.key !== this.opts.key || this.narrow()) { cam.user = false; cam.key = this.opts.key; }
     this.bind();
     this.wires();
     if (cam.user) this.apply(); else this.fit(false);
@@ -138,7 +139,7 @@
       b.onclick = function () { cam.user = false; self.focus(b.dataset.zone, true); };
     });
     var rp = cv.querySelector('[data-act=replay]');
-    if (rp) rp.onclick = function () { rp.classList.remove('spin'); void rp.offsetWidth; rp.classList.add('spin'); self.play(); };
+    if (rp) rp.onclick = function () { rp.classList.remove('spin'); void rp.offsetWidth; rp.classList.add('spin'); if (self.narrow()) cam.user = false; self.play(); };
     var ap = cv.querySelector('[data-act=auto]');
     if (ap) ap.onclick = function () { auto = !auto; self.syncAuto(); if (auto && self.finished) self.queueNext(); };
   };
@@ -307,6 +308,7 @@
     if (o.mode === 'none' || o.mode === 'stale' || reduce()) {
       show(rows, true); show(items, true); show(side, true); show(extra, true);
       if (o.mode === 'run') this.light(false);
+      if (o.mode === 'run' && this.narrow() && !cam.user) this.focus('rs', false); /* no film: show where the rows ended up */
       this.finish();
       return;
     }
