@@ -335,7 +335,7 @@
   var fab = el('button', 'lens-fab'); fab.setAttribute('aria-label', 'Ask Lens, your SQL mentor'); fab.innerHTML = ICON.chat + '<span>Ask Lens</span>';
   var panel = el('section', 'lens-panel'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Lens, your SQL mentor');
   var head = el('div', 'lens-h'), av = el('div', 'lens-av'); av.innerHTML = ICON.lens; av.setAttribute('aria-hidden', 'true');
-  var ttl = el('div', 'lens-t'); ttl.appendChild(el('b', null, 'Lens')); ttl.appendChild(el('small', null, 'Your SQL mentor. Runs in your browser.'));
+  var ttl = el('div', 'lens-t'); ttl.appendChild(el('b', null, 'Lens')); ttl.appendChild(el('small', null, 'Your SQL mentor.'));
   var bVoice = el('button', 'lens-ib'), bClose = el('button', 'lens-ib');
   bClose.innerHTML = ICON.x; bClose.setAttribute('aria-label', 'Close Lens');
   head.appendChild(av); head.appendChild(ttl); head.appendChild(bVoice); head.appendChild(bClose);
