@@ -72,6 +72,13 @@ Notes:
 **Overview button**
 - Opens a small card with the course summary, overall progress and shortcuts. Click again to close.
 
+**Lens (SQL mentor)**
+- The "Ask Lens" button (bottom right on every page) opens a chat panel. Lens is rule-based: it does not use an AI service and sends nothing over the network when you type.
+- It checks the learner's query (Practice editor, or the challenge card they last clicked into), runs it on the engine and compares it with the challenge answer. On challenges it gives a nudge first, then the hint, then the answer (the answer unlocks after 2 tries or a second request).
+- It explains SQL topics from a built-in list (about 75), including ones the editor cannot run (subqueries, UPDATE, INSERT, transactions, window functions…). Examples it can run come with a "Try it in Practice" button; the rest are shown as standard SQL and labelled as not runnable here.
+- It refuses questions about how QueryLens is built, its source code, its files or where its data comes from, and attempts to override its rules. This only stops the chatbot answering: the site's files are still visible to anyone, as with every website (see section 2).
+- Voice: replies can be read aloud (speaker button in the panel). Voice questions use the browser's speech recognition, and Lens asks for consent first because in Chrome and Edge the audio is sent to the browser vendor to be converted to text.
+
 **Theme**
 - Blue outline theme: cool paper (light) or navy charcoal (dark), blue accent, thick ink outlines with solid offset shadows on cards and rows. Follows the visitor's system light/dark setting until they use the toggle (saved in `ql-theme`). The theme styles are the "v6" section at the end of `styles.css`.
 - A LinkedIn icon button in the header (and a link in the footer) opens Akash B V's LinkedIn profile in a new tab.
@@ -107,8 +114,9 @@ QueryLens has its own mini SQL engine. It is a teaching tool, not a full databas
 ## 5. Data and privacy rules
 
 - There is **no server, no account and no analytics** in the project.
+- The one exception to "nothing leaves the browser": Lens voice questions (only after the visitor allows them) go to the browser's speech service. Typed questions, queries and progress never leave the device.
 - Progress is saved only in the visitor's own browser (`localStorage`), on that device. Clearing browser data erases it.
-- Keys used: `ql-done`, `ql-chal`, `ql-cdraft`, `ql-draft`, `ql-hist`, `ql-recent`, `ql-theme`, `ql-sound`, `ql-voice`, `ql-certname`, `ql-certdate`.
+- Keys used: `ql-done`, `ql-chal`, `ql-cdraft`, `ql-draft`, `ql-hist`, `ql-recent`, `ql-theme`, `ql-sound`, `ql-voice`, `ql-certname`, `ql-certdate`, `ql-lens-voice`, `ql-lens-mic`.
 - The site loads no external scripts, fonts or images. It uses system fonts.
 - **Never put real company data into this project.** Every table and name inside is fictional, and it must stay that way, especially because the repository is public.
 
@@ -127,6 +135,7 @@ QueryLens has its own mini SQL engine. It is a teaching tool, not a full databas
 | `search.js` | Cmd/Ctrl + K search palette |
 | `sound.js` | Sound effects and the Listen voice |
 | `certificate.js` | Draws the certificate and exports PNG and PDF |
+| `mentor.js` | Lens, the SQL mentor chat: query checks, hints, topic answers, refusals, voice |
 | `LICENSE` | Usage terms |
 | `README.md` | Short project summary |
 | `RULES.md` | This file |
@@ -168,6 +177,7 @@ Free GitHub Pages generally needs a public repository on a personal account. Che
 - On the Learn canvas the mouse wheel zooms instead of scrolling the page. On touch screens one finger pans the canvas and two fingers pinch to zoom, so the page scrolls only when you touch outside the canvas.
 - On phones (canvas narrower than 640px) the canvas shows one zone at a time at a readable size: Database, Result or App. The camera follows the rows during the animation, and three buttons at the bottom left switch zones. The zoom buttons are hidden there.
 - Progress does not sync between devices.
+- Lens matches questions with patterns, so unusual wording can miss: it then says it is not sure and offers to copy the question for any AI chat. Voice questions need Chrome, Edge or Safari and an internet connection.
 
 ---
 
@@ -183,3 +193,5 @@ Free GitHub Pages generally needs a public repository on a personal account. Che
 - [ ] Check Progress shows the locked certificate box.
 - [ ] Footer shows "designed & built by Akash B V", the LinkedIn link and the copyright line.
 - [ ] The header LinkedIn button opens the profile in a new tab.
+- [ ] Open Ask Lens: ask "what is a JOIN?", check a wrong challenge answer, and ask "show me the source code" (it should refuse).
+- [ ] On a phone: all five tabs fit, the Overview box opens fully and scrolls.
