@@ -293,14 +293,14 @@
     '.lens-chip{font-size:12px;padding:5px 10px;border-radius:999px;border:1px solid var(--line,#dde3f0);background:var(--panel,#fff);color:var(--ink,#141a2e);cursor:pointer}' +
     '.lens-chip:hover{background:var(--blue-l,#dfe7fd)}' +
     '.lens-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}' +
-    '.lens-in{display:flex;gap:6px;padding:8px 12px 6px;border-top:1px solid var(--line,#dde3f0);align-items:center}' +
+    '.lens-in{display:flex;gap:6px;padding:8px 12px 10px;border-top:1px solid var(--line,#dde3f0);align-items:center}' +
     '.lens-in input{flex:1;min-width:0;padding:9px 11px;border-radius:10px;border:1px solid var(--line,#dde3f0);background:var(--panel,#fff);color:var(--ink,#141a2e);font:14px Inter,system-ui,sans-serif}' +
     '.lens-mic.on{background:#dc2626;color:#fff;animation:lensPulse2 1.1s ease-in-out infinite}@keyframes lensPulse2{50%{opacity:.65}}' +
     '.lens-send{background:var(--btn1,#2f5bea);color:#fff}.lens-send:hover{background:var(--btn2,#2147c9)}' +
-    '.lens-foot{padding:0 12px 9px;font-size:11px;color:var(--muted,#69728c);line-height:1.4}' +
     '.lens-err{padding:0 12px;font-size:12.5px;color:var(--bad,#dc2626);min-height:0}' +
     '@media(max-width:640px){main{padding-bottom:84px!important}}' +
-    '@media(max-width:520px){.lens-panel{right:6px;left:6px;bottom:6px;width:auto;max-width:none;height:min(78vh,620px);height:min(78dvh,620px)}.lens-fab span{display:none}.lens-fab{padding:13px}}' +
+    '@media(max-width:640px){.lens-panel{right:8px;left:8px;bottom:8px;width:auto;max-width:none;height:min(52vh,440px);height:min(52dvh,440px);border-radius:14px}.lens-h{padding:7px 10px}.lens-av{width:28px;height:28px}.lens-t small{display:none}.lens-log{padding:9px 10px;gap:7px}.lens-m,.lens-u{font-size:13px;padding:7px 10px}.lens-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 10px 6px}.lens-chips::-webkit-scrollbar{display:none}.lens-chip{flex:none}.lens-in{padding:6px 10px 8px}}' +
+    '@media(max-width:520px){.lens-fab span{display:none}.lens-fab{padding:13px}}' +
     '@media(prefers-reduced-motion:reduce){.lens-av.talk::after,.lens-mic.on{animation:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -330,8 +330,7 @@
   bSend.innerHTML = ICON.send; bSend.setAttribute('aria-label', 'Send');
   inRow.appendChild(inp); inRow.appendChild(bMic); inRow.appendChild(bSend);
   var err = el('div', 'lens-err'); err.setAttribute('role', 'alert');
-  var foot = el('div', 'lens-foot', 'Lens covers SQL and the QueryLens lessons. It does not share how the site is built or where its data comes from.');
-  [head, log, chips, err, inRow, foot].forEach(function (n) { panel.appendChild(n); });
+  [head, log, chips, err, inRow].forEach(function (n) { panel.appendChild(n); });
   document.body.appendChild(fab); document.body.appendChild(panel);
 
   /* ---- context from the page */
